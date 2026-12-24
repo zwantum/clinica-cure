@@ -21,10 +21,14 @@ import { Breadcrumbs } from '../components/Breadcrumbs'
 import { PageHeader } from '../components/PageHeader'
 import { StatusBadge } from '../components/StatusBadge'
 import { LoadingState } from '../components/LoadingState'
-import { fetchAppointments, updateAppointmentStatus } from '../services/appointments'
+import {
+  fetchAppointments,
+  getCachedAppointments,
+  updateAppointmentStatus,
+} from '../services/appointments'
 import { fetchDoctors } from '../services/doctors'
-import { fetchBloodStock } from '../services/blood-bank'
-import { fetchEnquiries } from '../services/enquiries'
+import { fetchBloodStock, getCachedBloodStock } from '../services/blood-bank'
+import { fetchEnquiries, getCachedEnquiries } from '../services/enquiries'
 import { AppointmentRecord, DoctorRecord, BloodStockRecord, EnquiryRecord } from '../types'
 
 export default function OverviewPage() {
@@ -35,7 +39,21 @@ export default function OverviewPage() {
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([])
 
   const loadData = async (isInitial = false) => {
-    if (isInitial) setLoading(true)
+    let hasCached = false
+    if (isInitial) {
+      const cachedApts = getCachedAppointments()
+      const cachedStock = getCachedBloodStock()
+      const cachedEnqs = getCachedEnquiries()
+      if (cachedApts || cachedStock || cachedEnqs) {
+        if (cachedApts) setAppointments(cachedApts)
+        if (cachedStock) setBloodStock(cachedStock)
+        if (cachedEnqs) setEnquiries(cachedEnqs)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
     try {
       const [apts, docs, stock, enqs] = await Promise.all([
         fetchAppointments(),
@@ -48,7 +66,7 @@ export default function OverviewPage() {
       setBloodStock(stock)
       setEnquiries(enqs)
     } finally {
-      setLoading(false)
+      if (!hasCached) setLoading(false)
     }
   }
 

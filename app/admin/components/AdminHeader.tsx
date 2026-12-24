@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { Menu, ExternalLink, Bell } from 'lucide-react'
 import { StaffUser } from '../types'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
 
 interface AdminHeaderProps {
   user: StaffUser | null
@@ -68,22 +69,25 @@ function NotificationBell() {
 
   const loadRecent = async () => {
     try {
-      const res = await fetch('/api/appointments?limit=5')
+      const local = localStorage.getItem('clinicacure_admin_appointments')
+      if (local) {
+        setAppointments(JSON.parse(local).slice(0, 5))
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const res = await fetchWithTimeout('/api/appointments?limit=5', { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
         const list = Array.isArray(data) ? data : data?.appointments || []
-        setAppointments(list.slice(0, 5))
+        if (list.length > 0) {
+          setAppointments(list.slice(0, 5))
+        }
       }
     } catch {
-      // fallback to localStorage
-      try {
-        const local = localStorage.getItem('clinicacure_admin_appointments')
-        if (local) {
-          setAppointments(JSON.parse(local).slice(0, 5))
-        }
-      } catch {
-        // ignore
-      }
+      // keep cached appointments
     }
   }
 

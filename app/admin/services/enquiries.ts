@@ -1,5 +1,6 @@
 import { EnquiryRecord } from '../types'
 import { safeSetItem, safeGetItem } from '../lib/safeStorage'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
 
 const INITIAL_ENQUIRIES: EnquiryRecord[] = [
   {
@@ -51,9 +52,20 @@ const INITIAL_ENQUIRIES: EnquiryRecord[] = [
 
 let enquiriesStore = [...INITIAL_ENQUIRIES]
 
+export function getCachedEnquiries(): EnquiryRecord[] | null {
+  const cached = safeGetItem('clinicacure_admin_enquiries')
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchEnquiries(): Promise<EnquiryRecord[]> {
   try {
-    const res = await fetch('/api/contact', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/contact', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.enquiries)) {

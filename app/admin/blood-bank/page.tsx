@@ -16,7 +16,12 @@ import { Breadcrumbs } from '../components/Breadcrumbs'
 import { PageHeader } from '../components/PageHeader'
 import { StatusBadge } from '../components/StatusBadge'
 import { LoadingState } from '../components/LoadingState'
-import { fetchBloodStock, adjustBloodStock, addBloodStockGroup } from '../services/blood-bank'
+import {
+  fetchBloodStock,
+  getCachedBloodStock,
+  adjustBloodStock,
+  addBloodStockGroup,
+} from '../services/blood-bank'
 import { BloodStockRecord } from '../types'
 
 export default function BloodBankStockPage() {
@@ -34,18 +39,31 @@ export default function BloodBankStockPage() {
   const [newThreshold, setNewThreshold] = useState(4)
   const [isSavingGroup, setIsSavingGroup] = useState(false)
 
-  const loadData = async () => {
-    setLoading(true)
-    const data = await fetchBloodStock()
-    setStock(data)
-    setLoading(false)
+  const loadData = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = getCachedBloodStock()
+      if (cached) {
+        setStock(cached)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
+    try {
+      const data = await fetchBloodStock()
+      setStock(data)
+    } finally {
+      if (!hasCached) setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadData()
+    loadData(true)
 
     const onStockUpdate = () => {
-      loadData()
+      loadData(false)
     }
 
     window.addEventListener('clinicacure_blood_stock_updated', onStockUpdate)

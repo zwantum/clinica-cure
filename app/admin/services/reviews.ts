@@ -1,5 +1,6 @@
 import { GoogleReviewRecord } from '../types'
 import { safeSetItem, safeGetItem } from '../lib/safeStorage'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
 
 export const AVATAR_PALETTES = [
   { name: 'Indigo', class: 'bg-[#4338CA]' },
@@ -299,9 +300,20 @@ function broadcastReviewsUpdate() {
   }
 }
 
+export function getCachedGoogleReviews(): GoogleReviewRecord[] | null {
+  const cached = safeGetItem(STORAGE_KEY)
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchGoogleReviews(): Promise<GoogleReviewRecord[]> {
   try {
-    const res = await fetch('/api/reviews', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/reviews', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.reviews)) {

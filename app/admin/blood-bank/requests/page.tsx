@@ -16,25 +16,42 @@ import { PageHeader } from '../../components/PageHeader'
 import { StatusBadge } from '../../components/StatusBadge'
 import { LoadingState } from '../../components/LoadingState'
 import { EmptyState } from '../../components/EmptyState'
-import { fetchBloodRequests, updateBloodRequestStatus } from '../../services/blood-bank'
+import {
+  fetchBloodRequests,
+  getCachedBloodRequests,
+  updateBloodRequestStatus,
+} from '../../services/blood-bank'
 import { BloodRequestRecord } from '../../types'
 
 export default function BloodRequestsPage() {
   const [loading, setLoading] = useState(true)
   const [requests, setRequests] = useState<BloodRequestRecord[]>([])
 
-  const loadData = async () => {
-    setLoading(true)
-    const data = await fetchBloodRequests()
-    setRequests(data)
-    setLoading(false)
+  const loadData = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = getCachedBloodRequests()
+      if (cached) {
+        setRequests(cached)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
+    try {
+      const data = await fetchBloodRequests()
+      setRequests(data)
+    } finally {
+      if (!hasCached) setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadData()
+    loadData(true)
 
     const onReqUpdate = () => {
-      loadData()
+      loadData(false)
     }
 
     window.addEventListener('clinicacure_blood_request_created', onReqUpdate)

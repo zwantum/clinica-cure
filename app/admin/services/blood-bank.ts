@@ -1,5 +1,6 @@
 import { BloodStockRecord, BloodRequestRecord, BloodDonationRecord } from '../types'
 import { safeSetItem, safeGetItem } from '../lib/safeStorage'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
 
 const INITIAL_STOCK: BloodStockRecord[] = [
   { blood_group: 'A+', component_type: 'Whole Blood', available_units: 14, min_threshold: 5, last_updated_at: new Date().toISOString(), status: 'adequate' },
@@ -83,9 +84,20 @@ const INITIAL_DONATIONS: BloodDonationRecord[] = [
 // 1. BLOOD STOCK INVENTORY
 // ==========================================
 
+export function getCachedBloodStock(): BloodStockRecord[] | null {
+  const cached = safeGetItem('clinicacure_admin_blood_stock')
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed)) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchBloodStock(): Promise<BloodStockRecord[]> {
   try {
-    const res = await fetch('/api/blood-bank/stock', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/blood-bank/stock', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.stock)) {
@@ -232,10 +244,21 @@ export async function addBloodStockGroup(params: {
 // 2. BLOOD REQUISITIONS / REQUESTS
 // ==========================================
 
+export function getCachedBloodRequests(): BloodRequestRecord[] | null {
+  const cached = safeGetItem('clinicacure_admin_blood_requests')
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed)) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchBloodRequests(): Promise<BloodRequestRecord[]> {
   let apiRequests: BloodRequestRecord[] = []
   try {
-    const res = await fetch('/api/blood-bank/requests', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/blood-bank/requests', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.requests)) {
@@ -369,10 +392,21 @@ export async function updateBloodRequestStatus(
 // 3. VOLUNTARY BLOOD DONATIONS
 // ==========================================
 
+export function getCachedBloodDonations(): BloodDonationRecord[] | null {
+  const cached = safeGetItem('clinicacure_admin_blood_donations')
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed)) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchBloodDonations(): Promise<BloodDonationRecord[]> {
   let apiDonations: BloodDonationRecord[] = []
   try {
-    const res = await fetch('/api/blood-bank/donations', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/blood-bank/donations', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       if (Array.isArray(data?.donations)) {

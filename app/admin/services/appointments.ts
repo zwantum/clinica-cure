@@ -1,5 +1,6 @@
 import { AppointmentRecord } from '../types'
 import { safeSetItem, safeGetItem } from '../lib/safeStorage'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
 
 // Mock seed fallback if database table is initializing or offline
 const INITIAL_APPOINTMENTS: AppointmentRecord[] = [
@@ -59,6 +60,17 @@ const INITIAL_APPOINTMENTS: AppointmentRecord[] = [
 // In-memory / localStorage cache store for fast, reactive UI with fallback
 let appointmentsStore: AppointmentRecord[] = [...INITIAL_APPOINTMENTS]
 
+export function getCachedAppointments(): AppointmentRecord[] | null {
+  const cached = safeGetItem('clinicacure_admin_appointments')
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed)) return parsed
+    } catch {}
+  }
+  return null
+}
+
 export async function fetchAppointments(): Promise<AppointmentRecord[]> {
   const mergedMap = new Map<string, AppointmentRecord>()
 
@@ -80,7 +92,7 @@ export async function fetchAppointments(): Promise<AppointmentRecord[]> {
 
   // 3. Fetch from API endpoint (Supabase + In-Memory)
   try {
-    const res = await fetch('/api/appointments', { cache: 'no-store' })
+    const res = await fetchWithTimeout('/api/appointments', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       const rawList = Array.isArray(data) ? data : data.appointments || data.data || []

@@ -1,12 +1,21 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { createTimeoutFetch, isSupabaseCircuitOpen } from '@/lib/supabase/admin'
 import { extractYouTubeId, getYouTubeThumbnail } from '@/lib/youtube'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 
 function getAdminClient() {
-  return createClient(supabaseUrl, serviceRoleKey)
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+    global: {
+      fetch: createTimeoutFetch(),
+    },
+  })
 }
 
 export const dynamic = 'force-dynamic'
@@ -87,6 +96,10 @@ export const FALLBACK_STORIES = [
 ]
 
 export async function GET() {
+  if (isSupabaseCircuitOpen() || !supabaseUrl || !serviceRoleKey) {
+    return NextResponse.json({ success: true, stories: FALLBACK_STORIES })
+  }
+
   try {
     const supabase = getAdminClient()
     const { data, error } = await supabase
@@ -100,9 +113,8 @@ export async function GET() {
     }
 
     return NextResponse.json({ success: true, stories: data })
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to fetch stories'
-    return NextResponse.json({ success: false, stories: FALLBACK_STORIES, error: message }, { status: 500 })
+  } catch {
+    return NextResponse.json({ success: true, stories: FALLBACK_STORIES })
   }
 }
 

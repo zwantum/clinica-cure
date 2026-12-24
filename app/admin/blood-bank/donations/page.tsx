@@ -10,6 +10,7 @@ import { LoadingState } from '../../components/LoadingState'
 import { EmptyState } from '../../components/EmptyState'
 import {
   fetchBloodDonations,
+  getCachedBloodDonations,
   updateBloodDonationStatus,
   createBloodDonation,
   getAvailableBloodGroups,
@@ -30,24 +31,37 @@ export default function BloodDonationsPage() {
   const [walkinLocality, setWalkinLocality] = useState('Bariatu, Ranchi')
   const [isSubmittingWalkin, setIsSubmittingWalkin] = useState(false)
 
-  const loadData = async () => {
-    setLoading(true)
-    const [donationsData, groupsData] = await Promise.all([
-      fetchBloodDonations(),
-      getAvailableBloodGroups(),
-    ])
-    setDonations(donationsData)
-    if (groupsData && groupsData.length > 0) {
-      setBloodGroups(groupsData)
+  const loadData = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = getCachedBloodDonations()
+      if (cached) {
+        setDonations(cached)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
     }
-    setLoading(false)
+    try {
+      const [donationsData, groupsData] = await Promise.all([
+        fetchBloodDonations(),
+        getAvailableBloodGroups(),
+      ])
+      setDonations(donationsData)
+      if (groupsData && groupsData.length > 0) {
+        setBloodGroups(groupsData)
+      }
+    } finally {
+      if (!hasCached) setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadData()
+    loadData(true)
 
     const onDonationUpdate = () => {
-      loadData()
+      loadData(false)
     }
 
     window.addEventListener('clinicacure_blood_donation_created', onDonationUpdate)

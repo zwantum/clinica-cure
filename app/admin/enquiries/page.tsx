@@ -17,7 +17,7 @@ import { PageHeader } from '../components/PageHeader'
 import { StatusBadge } from '../components/StatusBadge'
 import { LoadingState } from '../components/LoadingState'
 import { EmptyState } from '../components/EmptyState'
-import { fetchEnquiries, updateEnquiryStatus } from '../services/enquiries'
+import { fetchEnquiries, getCachedEnquiries, updateEnquiryStatus } from '../services/enquiries'
 import { EnquiryRecord } from '../types'
 
 export default function EnquiriesPage() {
@@ -26,18 +26,31 @@ export default function EnquiriesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
 
-  const loadData = async () => {
-    setLoading(true)
-    const data = await fetchEnquiries()
-    setEnquiries(data)
-    setLoading(false)
+  const loadData = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = getCachedEnquiries()
+      if (cached) {
+        setEnquiries(cached)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
+    try {
+      const data = await fetchEnquiries()
+      setEnquiries(data)
+    } finally {
+      if (!hasCached) setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadData()
+    loadData(true)
 
     const onUpdate = () => {
-      loadData()
+      loadData(false)
     }
 
     window.addEventListener('clinicacure_enquiry_created', onUpdate)

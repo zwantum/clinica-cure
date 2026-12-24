@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { SEED_DOCTORS } from '@/config/constants'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient, isSupabaseCircuitOpen } from '@/lib/supabase/admin'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -9,7 +9,8 @@ export async function GET(request: Request) {
   let doctors: any[] = [...SEED_DOCTORS]
 
   // Try to load doctors from Supabase if configured
-  try {
+  if (!isSupabaseCircuitOpen()) {
+    try {
     const supabase = createAdminClient()
     const { data: dbDoctors, error } = await supabase
       .from('doctors')
@@ -32,6 +33,7 @@ export async function GET(request: Request) {
     }
   } catch {
     // Supabase optional fallback
+  }
   }
 
   if (department) {

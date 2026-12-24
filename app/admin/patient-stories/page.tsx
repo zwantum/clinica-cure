@@ -24,6 +24,8 @@ import { LoadingState } from '../components/LoadingState'
 import { EmptyState } from '../components/EmptyState'
 import { PatientStoryRecord } from '../types'
 import { extractYouTubeId, getYouTubeThumbnail, getYouTubeEmbedUrl } from '@/lib/youtube'
+import { fetchWithTimeout } from '../lib/fetchWithTimeout'
+import { safeGetItem, safeSetItem } from '../lib/safeStorage'
 
 export default function PatientStoriesAdminPage() {
   const [stories, setStories] = useState<PatientStoryRecord[]>([])
@@ -62,26 +64,41 @@ export default function PatientStoriesAdminPage() {
     }, 3500)
   }
 
-  const loadStories = async () => {
-    setLoading(true)
+  const loadStories = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = safeGetItem('clinicacure_admin_patient_stories')
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setStories(parsed)
+            hasCached = true
+            setLoading(false)
+          }
+        } catch {}
+      }
+      if (!hasCached) setLoading(true)
+    }
     try {
-      const res = await fetch('/api/patient-stories', { cache: 'no-store' })
+      const res = await fetchWithTimeout('/api/patient-stories', { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
         if (Array.isArray(data?.stories)) {
           setStories(data.stories)
+          safeSetItem('clinicacure_admin_patient_stories', JSON.stringify(data.stories))
         }
       }
     } catch (err) {
       console.warn('Could not load stories:', err)
-      showToast('Could not load video stories from server')
+      if (!hasCached) showToast('Could not load video stories from server')
     } finally {
-      setLoading(false)
+      if (!hasCached) setLoading(false)
     }
   }
 
   useEffect(() => {
-    loadStories()
+    loadStories(true)
   }, [])
 
   const handleOpenAddModal = () => {
@@ -268,7 +285,7 @@ export default function PatientStoriesAdminPage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={loadStories}
+            onClick={() => loadStories(false)}
             className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
             title="Refresh videos from database"
           >

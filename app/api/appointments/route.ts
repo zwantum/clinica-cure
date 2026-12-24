@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient, isSupabaseCircuitOpen } from '@/lib/supabase/admin'
 import { sendAppointmentNotificationEmail } from '@/lib/email'
 
 const appointmentSchema = z.object({
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
 
     // 1. Try Supabase insert if keys configured
     let savedToSupabase = false
-    if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    if (!isSupabaseCircuitOpen() && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
       try {
         const supabase = createAdminClient()
         if (supabase) {
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
 export async function GET() {
   const mergedList: Array<Record<string, unknown>> = [...inMemoryAppointments]
 
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseCircuitOpen() && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
     try {
       const supabase = createAdminClient()
       if (supabase) {
@@ -198,7 +198,7 @@ export async function PATCH(request: Request) {
     }
 
     // Update in Supabase if available
-    if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    if (!isSupabaseCircuitOpen() && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
       try {
         const supabase = createAdminClient()
         if (supabase) {

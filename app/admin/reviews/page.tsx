@@ -23,6 +23,7 @@ import { LoadingState } from '../components/LoadingState'
 import { EmptyState } from '../components/EmptyState'
 import {
   fetchGoogleReviews,
+  getCachedGoogleReviews,
   createGoogleReview,
   updateGoogleReview,
   deleteGoogleReview,
@@ -63,21 +64,31 @@ export default function GoogleReviewsAdminPage() {
     }, 3500)
   }
 
-  const loadReviews = async () => {
-    setLoading(true)
+  const loadReviews = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cached = getCachedGoogleReviews()
+      if (cached) {
+        setReviews(cached)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
     try {
       const data = await fetchGoogleReviews()
       setReviews(data)
     } finally {
-      setLoading(false)
+      if (!hasCached) setLoading(false)
     }
   }
 
   useEffect(() => {
-    loadReviews()
+    loadReviews(true)
 
     const onUpdate = () => {
-      loadReviews()
+      loadReviews(false)
     }
 
     window.addEventListener('clinicacure_reviews_updated', onUpdate)
@@ -213,7 +224,7 @@ export default function GoogleReviewsAdminPage() {
               <span>View on Website</span>
             </Link>
             <button
-              onClick={loadReviews}
+              onClick={() => loadReviews(false)}
               title="Refresh reviews"
               className="p-2 text-[#5F6B7A] bg-white border border-[#E5EAF0] hover:bg-[#F7F8FA] rounded-lg transition-colors"
             >

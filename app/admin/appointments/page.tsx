@@ -25,6 +25,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { OpdPrintSlipModal } from '../components/OpdPrintSlipModal'
 import {
   fetchAppointments,
+  getCachedAppointments,
   updateAppointmentStatus,
   createManualAppointment,
 } from '../services/appointments'
@@ -58,19 +59,32 @@ export default function AppointmentsPage() {
     status: 'confirmed' as const,
   })
 
-  const loadData = async () => {
-    setLoading(true)
-    const [apts, docs] = await Promise.all([fetchAppointments(), fetchDoctors()])
-    setAppointments(apts)
-    setDoctors(docs)
-    setLoading(false)
+  const loadData = async (isInitial = false) => {
+    let hasCached = false
+    if (isInitial) {
+      const cachedApts = getCachedAppointments()
+      if (cachedApts) {
+        setAppointments(cachedApts)
+        hasCached = true
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
+    try {
+      const [apts, docs] = await Promise.all([fetchAppointments(), fetchDoctors()])
+      setAppointments(apts)
+      setDoctors(docs)
+    } finally {
+      if (!hasCached) setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadData()
+    loadData(true)
 
     const handleNewBooking = () => {
-      loadData()
+      loadData(false)
     }
     window.addEventListener('clinicacure_appointment_booked', handleNewBooking)
     window.addEventListener('clinicacure_appointment_updated', handleNewBooking)
