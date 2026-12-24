@@ -19,6 +19,7 @@ import {
 import { siteConfig } from '@/config/site'
 import { fetchTeamMembers } from '../services/team'
 import { hasPermission } from '../lib/permissions'
+import { safeSetItem } from '../lib/safeStorage'
 import { RoleSlug, StaffUser } from '../types'
 
 export default function AdminLoginPage() {
@@ -46,8 +47,9 @@ export default function AdminLoginPage() {
       const trimmedEmail = email.trim().toLowerCase()
       const members = await fetchTeamMembers()
 
-      const foundMember = members.find(
-        (m) => m.email.trim().toLowerCase() === trimmedEmail
+      const membersList = Array.isArray(members) ? members : []
+      const foundMember = membersList.find(
+        (m) => m?.email?.trim().toLowerCase() === trimmedEmail
       )
 
       if (!foundMember) {
@@ -78,7 +80,7 @@ export default function AdminLoginPage() {
         roleName: foundMember.roleName,
         permissions: foundMember.customPermissions,
       }
-      localStorage.setItem('clinicacure_admin_auth', JSON.stringify(staffSession))
+      safeSetItem('clinicacure_admin_auth', JSON.stringify(staffSession))
       const maxAge = rememberMe ? 86400 * 7 : 86400
       document.cookie = `clinicacure_admin_session=true; path=/; max-age=${maxAge}; SameSite=Lax`
 
@@ -102,7 +104,8 @@ export default function AdminLoginPage() {
       }
 
       router.push(targetRoute)
-    } catch {
+    } catch (err) {
+      console.error('[AdminLogin] Login error:', err)
       setErrorMsg('Authentication service unavailable. Please retry shortly.')
       setIsLoading(false)
     }

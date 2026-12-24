@@ -98,7 +98,10 @@ export async function fetchTeamMembers(): Promise<TeamMember[]> {
   const cached = safeGetItem('clinicacure_admin_team_members')
   if (cached) {
     try {
-      membersStore = JSON.parse(cached)
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        membersStore = parsed
+      }
     } catch {}
   }
   return membersStore
