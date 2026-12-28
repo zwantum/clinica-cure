@@ -108,6 +108,7 @@ export async function GET(request: Request) {
           slugMap.set(d.slug, {
             ...existing,
             ...d,
+            _fromDb: true,
             departments:
               Array.isArray(d.departments) && d.departments.length > 0
                 ? d.departments

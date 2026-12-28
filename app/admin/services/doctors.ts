@@ -124,9 +124,24 @@ export async function fetchDoctors(): Promise<DoctorRecord[]> {
           json.data.forEach((dbDoc: any) => {
             if (!dbDoc?.slug) return
             const existing = map.get(dbDoc.slug)
+            // If this item is only a static SEED_DOCTORS fallback (not from Supabase) and we already
+            // have an entry in localStorage, do NOT overwrite local edits with static seed defaults.
+            if (!dbDoc._fromDb && existing) {
+              return
+            }
+            const isPlaceholder = (url?: string) =>
+              !url ||
+              url.includes('/images/doctors/doctor-male.svg') ||
+              url.includes('/images/doctors/doctor-female.svg') ||
+              url.includes('/images/doctors/doctor-placeholder.svg')
+            const resolvedImage =
+              dbDoc.profile_image && (!isPlaceholder(dbDoc.profile_image) || isPlaceholder(existing?.profile_image))
+                ? dbDoc.profile_image
+                : existing?.profile_image || dbDoc.profile_image
             map.set(dbDoc.slug, {
               ...(existing || {}),
               ...dbDoc,
+              profile_image: resolvedImage,
               id: dbDoc.id || existing?.id || `doc-${dbDoc.slug}`,
               qualifications:
                 Array.isArray(dbDoc.qualifications) && dbDoc.qualifications.length > 0
