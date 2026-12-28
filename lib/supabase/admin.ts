@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-const SUPABASE_TIMEOUT_MS = 1800
+const SUPABASE_TIMEOUT_MS = 5000
 const CIRCUIT_OPEN_MS = 60_000
 
 let supabaseUnavailableUntil = 0

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import {
   Stethoscope,
@@ -17,6 +17,8 @@ import {
   X,
   Trash2,
   RotateCcw,
+  Download,
+  Upload,
 } from 'lucide-react'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { PageHeader } from '../components/PageHeader'
@@ -24,6 +26,7 @@ import { StatusBadge } from '../components/StatusBadge'
 import { LoadingState } from '../components/LoadingState'
 import {
   fetchDoctors,
+  saveDoctor,
   toggleDoctorLeave,
   toggleDoctorActive,
   bulkUpdateDoctors,
@@ -42,6 +45,8 @@ export default function DoctorsListPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'trash'>('published')
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([])
   const [showBulkModal, setShowBulkModal] = useState(false)
+  const [syncingBackup, setSyncingBackup] = useState(false)
+  const importInputRef = useRef<HTMLInputElement>(null)
   const [bulkForm, setBulkForm] = useState<{
     visibility: 'unchanged' | 'published' | 'draft'
     duty: 'unchanged' | 'on_duty' | 'on_leave'
@@ -131,6 +136,45 @@ export default function DoctorsListPage() {
     loadData()
   }
 
+  const handleExportDoctors = () => {
+    if (typeof window === 'undefined') return
+    const raw = localStorage.getItem('clinicacure_admin_doctors')
+    const dataToExport = raw ? JSON.parse(raw) : doctors
+    const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'clinicacure-doctors-backup.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleImportDoctors = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setSyncingBackup(true)
+    try {
+      const text = await file.text()
+      const parsed = JSON.parse(text)
+      if (!Array.isArray(parsed)) {
+        alert('Invalid backup file format.')
+        return
+      }
+      for (const doc of parsed) {
+        if (doc?.slug && doc?.name) {
+          await saveDoctor(doc)
+        }
+      }
+      await loadData()
+      alert(`Successfully synced ${parsed.length} doctor profiles to the database.`)
+    } catch {
+      alert('Could not import doctors backup. Please check the JSON file.')
+    } finally {
+      setSyncingBackup(false)
+      if (importInputRef.current) importInputRef.current.value = ''
+    }
+  }
+
   const allVisibleSelected =
     filteredDoctors.length > 0 && filteredDoctors.every((d) => selectedSlugs.includes(d.slug))
 
@@ -215,13 +259,41 @@ export default function DoctorsListPage() {
         title="Specialists &amp; Shift Availability Roster"
         description="Manage the hospital's clinical consultants, consultation chamber schedules, and leave exceptions."
         actions={
-          <Link
-            href="/admin/doctors/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-[#172033] bg-[#FFCC00] hover:bg-[#E6B800] transition-colors shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add New Doctor</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportDoctors}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={handleExportDoctors}
+              title="Export doctors & uploaded photos from this browser"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-[#172033] bg-white border border-[#E5EAF0] hover:bg-[#F7F8FA] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#5F6B7A]" />
+              <span>Export</span>
+            </button>
+            <button
+              type="button"
+              disabled={syncingBackup}
+              onClick={() => importInputRef.current?.click()}
+              title="Import & sync exported doctors JSON to live database"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-[#172033] bg-white border border-[#E5EAF0] hover:bg-[#F7F8FA] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#0E746D]" />
+              <span>{syncingBackup ? 'Syncing...' : 'Import & Sync'}</span>
+            </button>
+            <Link
+              href="/admin/doctors/new"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-[#172033] bg-[#FFCC00] hover:bg-[#E6B800] transition-colors shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add New Doctor</span>
+            </Link>
+          </div>
         }
       />
 

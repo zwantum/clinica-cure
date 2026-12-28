@@ -143,6 +143,51 @@ export async function GET(request: Request) {
   return NextResponse.json({ success: true, data: doctors })
 }
 
+async function uploadDataUrlToStorage(
+  supabase: ReturnType<typeof createAdminClient>,
+  slug: string,
+  dataUrl: string
+): Promise<string> {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl
+
+  try {
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/)
+    if (!match) return dataUrl
+
+    const contentType = match[1]
+    const base64Data = match[2]
+    const ext = contentType.includes('webp')
+      ? 'webp'
+      : contentType.includes('png')
+        ? 'png'
+        : 'jpg'
+    const buffer = Buffer.from(base64Data, 'base64')
+    const bucket = 'media'
+
+    // Ensure public 'media' bucket exists
+    const { data: bucketInfo } = await supabase.storage.getBucket(bucket)
+    if (!bucketInfo) {
+      await supabase.storage.createBucket(bucket, { public: true })
+    }
+
+    const filePath = `doctors/${slug}-${Date.now()}.${ext}`
+    const { error: uploadErr } = await supabase.storage
+      .from(bucket)
+      .upload(filePath, buffer, { contentType, upsert: true })
+
+    if (uploadErr) {
+      console.warn('[Doctors API] Storage upload failed, keeping data URL:', uploadErr.message)
+      return dataUrl
+    }
+
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(filePath)
+    return publicData?.publicUrl || dataUrl
+  } catch (err) {
+    console.warn('[Doctors API] Storage upload exception:', err)
+    return dataUrl
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json()
@@ -163,6 +208,11 @@ export async function POST(request: Request) {
       ...(seedMatch ? buildInitialDoctorPayload(seedMatch) : {}),
       ...body,
     }
+
+    if (typeof merged.profile_image === 'string' && merged.profile_image.startsWith('data:image/')) {
+      merged.profile_image = await uploadDataUrlToStorage(supabase, merged.slug, merged.profile_image)
+    }
+
     const payload = sanitizeDbPayload(merged)
 
     const { data, error } = await supabase
