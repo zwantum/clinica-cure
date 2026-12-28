@@ -5,7 +5,10 @@ import Link from 'next/link'
 import { ChevronRight, Calendar, Clock } from 'lucide-react'
 import type { SEED_DOCTORS } from '@/config/constants'
 
-export type DoctorType = (typeof SEED_DOCTORS)[number] & {
+export type DoctorType = Partial<(typeof SEED_DOCTORS)[number]> & {
+  name: string
+  slug: string
+  designation: string
   schedule_sessions?: Array<{
     day: string
     timings?: string

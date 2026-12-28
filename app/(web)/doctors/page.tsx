@@ -20,7 +20,7 @@ import {
   Minus,
   Activity,
 } from 'lucide-react'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import { departments } from '@/config/navigation'
 import DoctorCard from '@/components/doctors/DoctorCard'
 import FeaturedCoreDoctorsSection from '@/components/doctors/FeaturedCoreDoctorsSection'
@@ -103,41 +103,7 @@ export default function DoctorsPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const [doctorsList, setDoctorsList] = useState<any[]>(SEED_DOCTORS)
-
-  // Hydrate custom doctors from admin storage
-  useEffect(() => {
-    const loadFromStorage = () => {
-      if (typeof window === 'undefined') return
-      try {
-        const cached = localStorage.getItem('clinicacure_admin_doctors')
-        if (cached) {
-          const list = JSON.parse(cached)
-          if (Array.isArray(list) && list.length > 0) {
-            const map = new Map<string, any>()
-            SEED_DOCTORS.forEach((d) => map.set(d.slug, d))
-            list.forEach((d: any) => {
-              if (d.slug) {
-                const prev = map.get(d.slug) || {}
-                map.set(d.slug, { ...prev, ...d })
-              }
-            })
-            setDoctorsList(Array.from(map.values()))
-          }
-        }
-      } catch (e) {
-        console.error(e)
-      }
-    }
-
-    loadFromStorage()
-    window.addEventListener('clinicacure_doctor_updated', loadFromStorage)
-    window.addEventListener('storage', loadFromStorage)
-    return () => {
-      window.removeEventListener('clinicacure_doctor_updated', loadFromStorage)
-      window.removeEventListener('storage', loadFromStorage)
-    }
-  }, [])
+  const activeDoctorsList = useLiveDoctors()
 
   // Filter doctors based on query, department, and gender
   const q = searchQuery.trim().toLowerCase()
@@ -145,8 +111,6 @@ export default function DoctorsPage() {
   const selectedDeptSlugs = selectedDeptItem
     ? [selectedDeptItem.slug, ...(selectedDeptItem.aliases || [])]
     : [selectedDept]
-
-  const activeDoctorsList = doctorsList.filter((doc) => doc.is_active !== false)
 
   const filteredDoctors = activeDoctorsList.filter((doc) => {
     const matchesQ =

@@ -83,21 +83,24 @@ export function DoctorProfileView({
         }
       }
 
-      if (!foundMatch && initialDoctor?._needsClientLookup) {
-        try {
-          const res = await fetch('/api/doctors', { cache: 'no-store' })
-          if (res.ok) {
-            const json = await res.json()
-            if (Array.isArray(json?.data)) {
-              const apiMatch = json.data.find((d: any) => d.slug === initialDoctor.slug)
-              if (mounted && apiMatch) {
-                foundMatch = apiMatch
-                setDoctor(apiMatch)
-              }
+      try {
+        const res = await fetch('/api/doctors?includeAll=1', { cache: 'no-store' })
+        if (res.ok) {
+          const json = await res.json()
+          if (Array.isArray(json?.data) && json.data.length > 0) {
+            const apiMap = new Map<string, any>()
+            allDoctors.forEach((d) => apiMap.set(d.slug, d))
+            json.data.forEach((d: any) => apiMap.set(d.slug, { ...(apiMap.get(d.slug) || {}), ...d }))
+            if (mounted) setDoctorRoster(Array.from(apiMap.values()))
+
+            const apiMatch = json.data.find((d: any) => d.slug === initialDoctor.slug)
+            if (mounted && apiMatch && !foundMatch) {
+              foundMatch = apiMatch
+              setDoctor((prev: any) => ({ ...prev, ...apiMatch }))
             }
           }
-        } catch {}
-      }
+        }
+      } catch {}
 
       if (mounted) setResolvedLookup(true)
     }

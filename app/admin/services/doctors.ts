@@ -110,7 +110,66 @@ function syncStoreFromStorage(): DoctorRecord[] {
 }
 
 export async function fetchDoctors(): Promise<DoctorRecord[]> {
-  return syncStoreFromStorage()
+  let baseList = syncStoreFromStorage()
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch('/api/doctors?includeAll=1', { cache: 'no-store' })
+      if (res.ok) {
+        const json = await res.json()
+        if (Array.isArray(json?.data) && json.data.length > 0) {
+          const map = new Map<string, DoctorRecord>()
+          INITIAL_DOCTORS.forEach((d) => map.set(d.slug, d))
+          baseList.forEach((d) => map.set(d.slug, d))
+          json.data.forEach((dbDoc: any) => {
+            if (!dbDoc?.slug) return
+            const existing = map.get(dbDoc.slug)
+            map.set(dbDoc.slug, {
+              ...(existing || {}),
+              ...dbDoc,
+              id: dbDoc.id || existing?.id || `doc-${dbDoc.slug}`,
+              qualifications:
+                Array.isArray(dbDoc.qualifications) && dbDoc.qualifications.length > 0
+                  ? dbDoc.qualifications
+                  : existing?.qualifications || [],
+              schedule_sessions:
+                Array.isArray(dbDoc.schedule_sessions) && dbDoc.schedule_sessions.length > 0
+                  ? dbDoc.schedule_sessions
+                  : existing?.schedule_sessions || [],
+              expertise:
+                Array.isArray(dbDoc.expertise) && dbDoc.expertise.length > 0
+                  ? dbDoc.expertise
+                  : existing?.expertise || [],
+              metric_badges:
+                Array.isArray(dbDoc.metric_badges) && dbDoc.metric_badges.length > 0
+                  ? dbDoc.metric_badges
+                  : existing?.metric_badges || [],
+            } as DoctorRecord)
+          })
+          doctorsStore = Array.from(map.values())
+          safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+          return doctorsStore
+        }
+      }
+    } catch {
+      // Fallback to localStorage/in-memory store if API unreachable
+    }
+  }
+
+  return baseList
+}
+
+async function persistPatchToApi(slugs: string[], updates: Partial<DoctorRecord>) {
+  if (typeof window === 'undefined' || slugs.length === 0) return
+  try {
+    await fetch('/api/doctors', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slugs, updates }),
+    })
+  } catch {
+    // non-fatal offline fallback
+  }
 }
 
 export async function getDoctorBySlug(slug: string): Promise<DoctorRecord | null> {
@@ -120,10 +179,14 @@ export async function getDoctorBySlug(slug: string): Promise<DoctorRecord | null
 
 export async function toggleDoctorLeave(slug: string): Promise<boolean> {
   syncStoreFromStorage()
-  doctorsStore = doctorsStore.map((doc) =>
-    doc.slug === slug ? { ...doc, is_on_leave: !doc.is_on_leave } : doc
-  )
+  let nextLeave = false
+  doctorsStore = doctorsStore.map((doc) => {
+    if (doc.slug !== slug) return doc
+    nextLeave = !doc.is_on_leave
+    return { ...doc, is_on_leave: nextLeave }
+  })
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  await persistPatchToApi([slug], { is_on_leave: nextLeave })
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
@@ -132,10 +195,14 @@ export async function toggleDoctorLeave(slug: string): Promise<boolean> {
 
 export async function toggleDoctorActive(slug: string): Promise<boolean> {
   syncStoreFromStorage()
-  doctorsStore = doctorsStore.map((doc) =>
-    doc.slug === slug ? { ...doc, is_active: !doc.is_active } : doc
-  )
+  let nextActive = true
+  doctorsStore = doctorsStore.map((doc) => {
+    if (doc.slug !== slug) return doc
+    nextActive = !doc.is_active
+    return { ...doc, is_active: nextActive }
+  })
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  await persistPatchToApi([slug], { is_active: nextActive })
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
@@ -148,6 +215,7 @@ export async function moveDoctorToTrash(slug: string): Promise<boolean> {
     doc.slug === slug ? { ...doc, is_trashed: true, is_active: false } : doc
   )
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  await persistPatchToApi([slug], { is_trashed: true, is_active: false })
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
@@ -160,6 +228,7 @@ export async function restoreDoctorFromTrash(slug: string): Promise<boolean> {
     doc.slug === slug ? { ...doc, is_trashed: false } : doc
   )
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  await persistPatchToApi([slug], { is_trashed: false })
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
@@ -173,6 +242,13 @@ export async function permanentlyDeleteDoctors(slugs: string[]): Promise<boolean
   doctorsStore = doctorsStore.filter((doc) => !targetSet.has(doc.slug))
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
   if (typeof window !== 'undefined') {
+    try {
+      await fetch('/api/doctors', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slugs }),
+      })
+    } catch {}
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
   return true
@@ -199,6 +275,7 @@ export async function bulkUpdateDoctors(
     }
   })
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  await persistPatchToApi(slugs, updates)
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
@@ -275,6 +352,23 @@ export async function saveDoctor(
 
   safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
   if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch('/api/doctors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(savedDoc),
+      })
+      if (res.ok) {
+        const json = await res.json()
+        if (json?.data?.id) {
+          savedDoc = { ...savedDoc, ...json.data }
+          doctorsStore = doctorsStore.map((d) => (d.slug === savedDoc.slug ? savedDoc : d))
+          safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+        }
+      }
+    } catch {
+      // non-fatal offline fallback
+    }
     window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
   }
 
