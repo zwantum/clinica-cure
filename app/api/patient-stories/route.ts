@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createTimeoutFetch, isSupabaseCircuitOpen } from '@/lib/supabase/admin'
-import { extractYouTubeId, getYouTubeThumbnail } from '@/lib/youtube'
+import { extractYouTubeId, getYouTubeThumbnail, upgradeYouTubeThumbnail } from '@/lib/youtube'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
@@ -29,7 +29,7 @@ export const FALLBACK_STORIES = [
     department: 'Neurosurgery',
     description: 'Expert care for complex brain & spine disorders by Senior Neurosurgeon Dr. Tarique Jameel Hasan.',
     video_url: 'https://youtu.be/NhdTWMe1sbk',
-    thumbnail: 'https://img.youtube.com/vi/NhdTWMe1sbk/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/NhdTWMe1sbk/maxresdefault.jpg',
     sort_order: 1,
     is_active: true,
   },
@@ -41,7 +41,7 @@ export const FALLBACK_STORIES = [
     department: 'Advanced Surgery',
     description: 'State-of-the-art modular operating theaters designed for precision surgical safety.',
     video_url: 'https://youtu.be/l1g9AWc7OUk',
-    thumbnail: 'https://img.youtube.com/vi/l1g9AWc7OUk/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/l1g9AWc7OUk/maxresdefault.jpg',
     sort_order: 2,
     is_active: true,
   },
@@ -53,7 +53,7 @@ export const FALLBACK_STORIES = [
     department: 'Hospital Highlights',
     description: 'Celebrating 4 years of affordable, multi-specialty, and compassionate healing in Ranchi.',
     video_url: 'https://youtu.be/Sj2wIDZ4ecA',
-    thumbnail: 'https://img.youtube.com/vi/Sj2wIDZ4ecA/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/Sj2wIDZ4ecA/maxresdefault.jpg',
     sort_order: 3,
     is_active: true,
   },
@@ -65,7 +65,7 @@ export const FALLBACK_STORIES = [
     department: 'Critical Care & Medicine',
     description: 'Clinical journey, patient-first ethos, and modern healthcare advancements at Clinica Cure.',
     video_url: 'https://youtu.be/cRH_947GqeU',
-    thumbnail: 'https://img.youtube.com/vi/cRH_947GqeU/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/cRH_947GqeU/maxresdefault.jpg',
     sort_order: 4,
     is_active: true,
   },
@@ -77,7 +77,7 @@ export const FALLBACK_STORIES = [
     department: 'Emergency & Trauma',
     description: 'Round-the-clock emergency, trauma resuscitation, and advanced surgical intensive care.',
     video_url: 'https://youtu.be/V4Ew8qV7Mvk',
-    thumbnail: 'https://img.youtube.com/vi/V4Ew8qV7Mvk/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/V4Ew8qV7Mvk/maxresdefault.jpg',
     sort_order: 5,
     is_active: true,
   },
@@ -89,7 +89,7 @@ export const FALLBACK_STORIES = [
     department: 'General & Preventive Care',
     description: 'Dedicated patient consultations and personalized treatment protocols at Bariatu, Ranchi.',
     video_url: 'https://youtu.be/JggjqS2Z40c',
-    thumbnail: 'https://img.youtube.com/vi/JggjqS2Z40c/hqdefault.jpg',
+    thumbnail: 'https://img.youtube.com/vi/JggjqS2Z40c/maxresdefault.jpg',
     sort_order: 6,
     is_active: true,
   },
@@ -112,7 +112,12 @@ export async function GET() {
       return NextResponse.json({ success: true, stories: FALLBACK_STORIES })
     }
 
-    return NextResponse.json({ success: true, stories: data })
+    const upgraded = data.map((s) => ({
+      ...s,
+      thumbnail: upgradeYouTubeThumbnail(s.thumbnail, s.video_url) || s.thumbnail,
+    }))
+
+    return NextResponse.json({ success: true, stories: upgraded })
   } catch {
     return NextResponse.json({ success: true, stories: FALLBACK_STORIES })
   }

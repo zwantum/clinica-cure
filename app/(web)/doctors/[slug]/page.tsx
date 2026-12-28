@@ -11,22 +11,36 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const doctor = SEED_DOCTORS.find((d) => d.slug === slug)
-  if (!doctor) return { title: 'Doctor Not Found | Clinica Cure Hospital' }
+  if (!doctor) {
+    const formattedName = slug
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+    return {
+      title: `${formattedName} | Clinica Cure Hospital`,
+      description: `Consult ${formattedName} at Clinica Cure Hospital, Bariatu, Ranchi.`,
+    }
+  }
 
   return {
     title: `${doctor.name} - ${doctor.designation} | Clinica Cure Hospital`,
     description: `Consult ${doctor.name} (${(doctor.qualifications || []).join(
       ', '
-    )}), ${doctor.designation} at Clinica Cure Hospital, Bariatu Road, Ranchi.`,
+    )}), ${doctor.designation} at Clinica Cure Hospital, Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand).`,
   }
 }
 
 export default async function DoctorProfilePage({ params }: PageProps) {
   const { slug } = await params
-  const doctor = SEED_DOCTORS.find((d) => d.slug === slug)
+  const seedDoctor = SEED_DOCTORS.find((d) => d.slug === slug)
 
-  if (!doctor) {
-    notFound()
+  const doctor = seedDoctor || {
+    slug,
+    name: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    designation: 'Specialist Consultant',
+    departments: ['general-medicine'],
+    qualifications: [],
+    is_active: true,
+    _needsClientLookup: true,
   }
 
   // Primary department

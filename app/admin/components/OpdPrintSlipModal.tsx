@@ -150,9 +150,9 @@ export function OpdPrintSlipModal({ appointment, onClose }: OpdPrintSlipModalPro
 
                 {/* Hospital Address and Helplines */}
                 <div className="text-left sm:text-right text-[10px] sm:text-[10.5px] text-slate-600 leading-tight">
-                  <div className="font-semibold text-slate-800">Bariatu Road, Ranchi, Jharkhand - 834009</div>
-                  <div>24x7 Helpline: {siteConfig.phone} | OPD: {siteConfig.phoneSecondary}</div>
-                  <div className="text-[9.5px] text-slate-500">Website: clinicacure.in | care@clinicacure.in</div>
+                  <div className="font-semibold text-slate-800">{siteConfig.address}</div>
+                  <div>OPD: {siteConfig.phone} | 24x7 Emergency: {siteConfig.emergencyPhone}</div>
+                  <div className="text-[9.5px] text-slate-500">Website: clinicacure.in | {siteConfig.email}</div>
                 </div>
               </div>
 
@@ -271,7 +271,7 @@ export function OpdPrintSlipModal({ appointment, onClose }: OpdPrintSlipModalPro
                   <li>Please report at the OPD reception counter 15 minutes before your scheduled appointment.</li>
                   <li>Please carry previous prescriptions, diagnostic reports, and patient identification.</li>
                   <li>This consultation token is valid for the designated date and consultant only.</li>
-                  <li>In case of medical emergencies, visit our 24x7 Emergency &amp; Trauma Centre directly or dial +91 92633 97076.</li>
+                  <li>In case of medical emergencies, visit our 24x7 Emergency &amp; Trauma Centre directly or dial {siteConfig.emergencyPhone}.</li>
                 </ul>
               </div>
 

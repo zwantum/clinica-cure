@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import BloodBankContainer from '@/components/blood-bank/BloodBankContainer'
+import { siteConfig } from '@/config/site'
 
 export const metadata: Metadata = {
   title: 'Donate Blood in Ranchi | Voluntary Blood Donor Registry | Clinica Cure',
@@ -8,5 +10,8 @@ export const metadata: Metadata = {
 }
 
 export default function BloodDonationPage() {
+  if (!siteConfig.features.bloodBank) {
+    notFound()
+  }
   return <BloodBankContainer />
 }

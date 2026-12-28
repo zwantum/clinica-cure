@@ -28,10 +28,10 @@ export default function TermsOfUsePage() {
             </h1>
           </div>
           <p className="text-xs text-slate-500 mb-8">
-            Last Updated: March 2026 • Clinica Cure Hospital, Bariatu, Ranchi
+            Last Updated: December 2026 • {siteConfig.name}, Bariatu, Ranchi
           </p>
 
-          <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="space-y-6 text-base text-slate-600 leading-relaxed">
             <section>
               <h2 className="font-display font-semibold text-slate-900 text-base sm:text-lg mb-2">
                 1. Acceptance of Terms
@@ -46,7 +46,7 @@ export default function TermsOfUsePage() {
                 2. Medical Advice Disclaimer
               </h2>
               <p>
-                The information provided on this website is for general informational and educational purposes only. It does not constitute medical diagnosis, individual clinical advice, or treatment plans. In case of a medical emergency, visit our 24x7 emergency department at {siteConfig.address} or call {siteConfig.phone} immediately.
+                The information provided on this website is for general informational and educational purposes only. It does not constitute medical diagnosis, individual clinical advice, or treatment plans. In case of a medical emergency, visit our 24x7 emergency department at {siteConfig.address} or call our emergency helpline at {siteConfig.emergencyPhone} (or reception at {siteConfig.phone}) immediately.
               </p>
             </section>
 

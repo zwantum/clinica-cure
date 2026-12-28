@@ -3,7 +3,7 @@ import BlogHeroSection from '@/components/blog/BlogHeroSection'
 import BlogDirectory from '@/components/blog/BlogDirectory'
 import { blogClient } from '@/lib/blogClient'
 
-export const revalidate = 0
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Health Blog & Medical Insights | Clinica Cure Hospital Ranchi',

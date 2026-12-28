@@ -7,6 +7,7 @@ export type AdminModule =
   | 'enquiries'
   | 'reviews'
   | 'patient-stories'
+  | 'careers'
   | 'blog'
   | 'settings'
 
@@ -116,6 +117,7 @@ export interface DoctorRecord {
   profile_image?: string
   is_active: boolean
   is_on_leave: boolean
+  is_trashed?: boolean
   qualifications: string[]
   short_title?: string
   short_bio?: string
@@ -195,4 +197,51 @@ export interface GoogleReviewRecord {
   hasReadMore?: boolean
   source?: 'google' | 'manual'
   created_at?: string
+}
+
+export interface HrContactRecord {
+  id: string
+  name: string
+  designation: string
+  email: string
+  phone: string
+  photo_url?: string
+}
+
+export interface JobOpeningRecord {
+  id: string
+  slug?: string
+  title: string
+  department: string
+  employment_type: 'Full-Time' | 'Part-Time' | 'Contract' | 'On-Call'
+  work_mode?: 'On-Site' | 'Hybrid' | 'Remote'
+  experience: string
+  location: string
+  salary_range?: string
+  qualification: string
+  summary: string
+  responsibilities: string[]
+  requirements: string[]
+  hr_contact_id?: string
+  is_active: boolean
+  posted_at: string
+  closing_date?: string
+}
+
+export interface JobApplicationRecord {
+  id: string
+  reference_no: string
+  job_id: string
+  job_title: string
+  department: string
+  applicant_name: string
+  phone: string
+  email: string
+  qualification: string
+  experience_years: string
+  current_organization?: string
+  resume_url?: string
+  cover_note?: string
+  status: 'new' | 'shortlisted' | 'interview' | 'hired' | 'rejected'
+  created_at: string
 }

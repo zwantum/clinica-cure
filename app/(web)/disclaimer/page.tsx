@@ -28,10 +28,10 @@ export default function DisclaimerPage() {
             </h1>
           </div>
           <p className="text-xs text-slate-500 mb-8">
-            Last Updated: March 2026 • Clinica Cure Hospital, Bariatu, Ranchi
+            Last Updated: December 2026 • {siteConfig.name}, Bariatu, Ranchi
           </p>
 
-          <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="space-y-6 text-base text-slate-600 leading-relaxed">
             <section>
               <h2 className="font-display font-semibold text-slate-900 text-base sm:text-lg mb-2">
                 1. Not a Substitute for Medical Consultation
@@ -46,10 +46,15 @@ export default function DisclaimerPage() {
                 2. Emergency Care Protocol
               </h2>
               <p>
-                This website is not monitored for real-time acute emergency response. If you or someone you know is experiencing severe symptoms, trauma, acute chest pain, stroke symptoms, or breathing distress, immediately report to our 24x7 Emergency Trauma Center at {siteConfig.address} or call our critical desk at{' '}
+                This website is not monitored for real-time acute emergency response. If you or someone you know is experiencing severe symptoms, trauma, acute chest pain, stroke symptoms, or breathing distress, immediately visit our 24x7 Emergency &amp; Trauma Care center at {siteConfig.address} or call our emergency helpline at{' '}
+                <a href={`tel:${siteConfig.emergencyPhoneRaw}`} className="text-[#0E746D] font-semibold hover:underline">
+                  {siteConfig.emergencyPhone}
+                </a>{' '}
+                (reception:{' '}
                 <a href={`tel:${siteConfig.phoneRaw}`} className="text-[#0E746D] font-semibold hover:underline">
                   {siteConfig.phone}
-                </a>.
+                </a>
+                ).
               </p>
             </section>
 

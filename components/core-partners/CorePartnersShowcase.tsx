@@ -3,6 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 
 export interface CorePartner {
   name: string
@@ -10,29 +11,18 @@ export interface CorePartner {
   designation: string
   qualifications: string
   image: string
+  gender?: string
   focusAreas: string[]
 }
 
 export const CORE_PARTNERS: CorePartner[] = [
   {
-    name: 'Dr. Syed Altamash',
-    slug: 'dr-syed-altamash',
-    designation: 'General & Laparoscopic Surgeon',
-    qualifications: 'MBBS, MS, FIAGES, FMAS',
-    image:
-      'https://clinicacure.com/wp-content/uploads/2023/05/Dr.-Syed-Altamash-at-clinica-cure-profile-image.webp',
-    focusAreas: [
-      'Advanced Laparoscopic Surgery',
-      'Gallbladder & Appendix Surgery',
-      'Hernia Repair & Laser Proctology',
-    ],
-  },
-  {
     name: 'Dr. Aftab Alam',
     slug: 'dr-aftab-alam',
     designation: 'Critical Care Physician & Intensivist',
     qualifications: 'MBBS, DA (Critical Care Physician)',
-    image: 'https://clinicacure.com/wp-content/uploads/2024/01/Dr-Aftab-Alam.jpeg',
+    image: '/images/doctors/doctor-male.svg',
+    gender: 'Male',
     focusAreas: [
       'ICU & Critical Care Management',
       'Emergency Resuscitation & Trauma Care',
@@ -40,35 +30,70 @@ export const CORE_PARTNERS: CorePartner[] = [
     ],
   },
   {
-    name: 'Dr. Vivek Goswami',
-    slug: 'dr-vivek-goswami',
-    designation: 'Consultant Plastic & Reconstructive Surgeon',
-    qualifications: 'MBBS, DNB (Plastic Surgery), MHA',
+    name: 'Dr. Syed Altamash',
+    slug: 'dr-syed-altamash',
+    designation: 'General & Laparoscopic Surgeon',
+    qualifications: 'MBBS, MS, FIAGES, FMAS',
     image: '/images/doctors/doctor-male.svg',
+    gender: 'Male',
     focusAreas: [
-      'Plastic & Reconstructive Surgery',
-      'Burns & Craniofacial Trauma Repair',
-      'Microvascular & Hand Surgery',
+      'Advanced Laparoscopic Surgery',
+      'Gallbladder & Appendix Surgery',
+      'Hernia Repair & Laser Proctology',
     ],
   },
   {
-    name: 'Dr. Mujtaba Ahmad',
-    slug: 'dr-mujtaba-ahmad',
-    designation: 'Consultant Orthopaedic Surgeon',
-    qualifications: 'MBBS, MS (Orthopaedics)',
-    image: '/images/doctors/doctor-male.svg',
+    name: 'Dr. Abid Raza',
+    slug: 'dr-abid-raza',
+    designation: 'Consultant Radiologist & Imaging Specialist',
+    qualifications: 'MBBS, MD (Radio Diagnosis), Gold Medalist',
+    image: '/images/doctors/dr-abid-raza.jpg',
+    gender: 'Male',
     focusAreas: [
-      'Trauma & Fracture Care',
-      'Joint Replacement Surgery',
-      'Arthroscopic & Sports Injury Care',
+      'Radio Diagnosis & Ultrasound',
+      'CT & MRI Reporting',
+      'Image-Guided Biopsies',
+    ],
+  },
+  {
+    name: 'Dr. Soofia Firdaus',
+    slug: 'dr-soofia-firdaus',
+    designation: 'Consultant Microbiologist & Diabetologist',
+    qualifications: 'MBBS, MD (Microbiology), Diabetologist (CCEBDM)',
+    image: '/images/doctors/doctor-female.svg',
+    gender: 'Female',
+    focusAreas: [
+      'Clinical Microbiology',
+      'Infectious Disease Diagnostics',
+      'Diabetes & Metabolic Care',
     ],
   },
 ]
 
 export default function CorePartnersShowcase() {
+  const liveDoctors = useLiveDoctors()
+
+  const partners = CORE_PARTNERS.map((partner) => {
+    const live = liveDoctors.find((d) => d.slug === partner.slug)
+    if (!live) return partner
+    return {
+      ...partner,
+      name: live.name || partner.name,
+      designation: live.designation || partner.designation,
+      qualifications: Array.isArray(live.qualifications) && live.qualifications.length > 0
+        ? live.qualifications.join(', ')
+        : partner.qualifications,
+      image: live.profile_image || partner.image,
+      gender: live.gender || partner.gender,
+      focusAreas: Array.isArray(live.specializations) && live.specializations.length > 0
+        ? live.specializations.slice(0, 3)
+        : partner.focusAreas,
+    }
+  })
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-      {CORE_PARTNERS.map((partner) => (
+      {partners.map((partner) => (
         <div
           key={partner.slug}
           className="bg-white rounded-2xl border border-[#DDEAE7] overflow-hidden flex flex-col justify-between shadow-2xs hover:border-[#0E746D]/40 hover:shadow-md transition-all duration-300 group"
@@ -81,20 +106,23 @@ export default function CorePartnersShowcase() {
                 alt={partner.name}
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => {
-                  e.currentTarget.src = '/images/doctors/doctor-male.svg'
+                  e.currentTarget.src =
+                    partner.gender === 'Female'
+                      ? '/images/doctors/doctor-female.svg'
+                      : '/images/doctors/doctor-male.svg'
                 }}
               />
             </div>
 
             {/* Partner Details */}
             <div className="p-4 sm:p-5">
-              <h3 className="font-display font-bold text-slate-900 text-base sm:text-lg group-hover:text-[#0E746D] transition-colors line-clamp-1">
+              <h3 className="font-display font-bold text-slate-900 text-base sm:text-lg group-hover:text-[#0E746D] transition-colors leading-snug">
                 {partner.name}
               </h3>
-              <p className="text-xs font-semibold text-[#0E746D] mt-1 line-clamp-1">
+              <p className="text-xs font-semibold text-[#0E746D] mt-1 leading-snug">
                 {partner.designation}
               </p>
-              <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                 {partner.qualifications}
               </p>
 

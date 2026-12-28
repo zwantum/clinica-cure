@@ -110,10 +110,15 @@ export default function Footer() {
                   Blog
                 </Link>
               </li>
+              {siteConfig.features.bloodBank && (
+                <li>
+                  <Link href="/blood-bank" className="hover:text-[#DDF5F0] transition-colors flex items-center gap-1.5">
+                    <span>Blood Bank &amp; Donation</span>
+                  </Link>
+                </li>
+              )}
               <li>
-                <Link href="/blood-bank" className="hover:text-[#DDF5F0] transition-colors flex items-center gap-1.5">
-                  <span>Blood Bank &amp; Donation</span>
-                </Link>
+                <Link href="/careers" className="hover:text-[#DDF5F0] transition-colors">Careers</Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-[#DDF5F0] transition-colors">Contact Us</Link>
@@ -151,9 +156,19 @@ export default function Footer() {
               </li>
               <li className="flex gap-2.5">
                 <Phone className="w-4 h-4 mt-0.5 text-[#26B09A] shrink-0" strokeWidth={1.8} />
-                <a href={`tel:${siteConfig.phoneRaw}`} className="hover:text-[#DDF5F0] font-semibold text-white">
-                  {siteConfig.phone}
-                </a>
+                <div className="space-y-0.5">
+                  <div>
+                    <a href={`tel:${siteConfig.phoneRaw}`} className="hover:text-[#DDF5F0] font-semibold text-white">
+                      {siteConfig.phone}
+                    </a>
+                  </div>
+                  <div className="text-xs text-slate-300">
+                    Emergency:{' '}
+                    <a href={`tel:${siteConfig.emergencyPhoneRaw}`} className="hover:text-[#DDF5F0] font-semibold text-white">
+                      {siteConfig.emergencyPhone}
+                    </a>
+                  </div>
+                </div>
               </li>
               <li className="flex gap-2.5">
                 <Mail className="w-4 h-4 mt-0.5 text-[#26B09A] shrink-0" strokeWidth={1.8} />

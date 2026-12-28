@@ -91,7 +91,7 @@ export const BLOG_POSTS: BlogPost[] = [
         callout: {
           type: 'warning',
           title: 'Emergency Red Flag',
-          text: 'If you experience sudden breathlessness accompanied by cold sweats or nausea lasting more than 15 minutes, do not wait for chest pain. Contact our 24x7 Emergency Cardiac Desk immediately at +91 92633 97076.',
+          text: 'If you experience sudden breathlessness accompanied by cold sweats or nausea lasting more than 15 minutes, do not wait for chest pain. Contact our 24x7 Emergency Cardiac Desk immediately at +91 90316 13281.',
         },
       },
       {

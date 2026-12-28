@@ -65,7 +65,7 @@ export default function QuickActions() {
 
         {/* 4. Emergency Care */}
         <a
-          href={`tel:${siteConfig.phoneRaw}`}
+          href={`tel:${siteConfig.emergencyPhoneRaw}`}
           className="group bg-[#FFF4F4] border border-[#FECACA] rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5 flex flex-col justify-between transition-all shadow-[0_2px_10px_rgba(220,38,38,0.05)] hover:shadow-[0_8px_24px_rgba(220,38,38,0.15)] hover:-translate-y-0.5 h-full"
         >
           <div className="flex items-center justify-between gap-1.5 sm:gap-2">

@@ -75,7 +75,7 @@ const INITIAL_DOCTORS: DoctorRecord[] = SEED_DOCTORS.map((doc: any, idx: number)
       },
       {
         question: 'What are the consultation timings and fees?',
-        answer: 'Consultation fee is ₹600. Consultations are conducted during designated OPD shift hours at the Bariatu Road, Ranchi campus.',
+        answer: 'Consultation fee is ₹600. Consultations are conducted during designated OPD shift hours at the Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) campus.',
         sort_order: 4,
         is_published: true,
       },
@@ -94,16 +94,23 @@ const INITIAL_DOCTORS: DoctorRecord[] = SEED_DOCTORS.map((doc: any, idx: number)
 
 let doctorsStore: DoctorRecord[] = [...INITIAL_DOCTORS]
 
-export async function fetchDoctors(): Promise<DoctorRecord[]> {
+function syncStoreFromStorage(): DoctorRecord[] {
   const cached = safeGetItem('clinicacure_admin_doctors')
   if (cached) {
     try {
-      return JSON.parse(cached)
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        doctorsStore = parsed
+      }
     } catch {
-      // fallback
+      // fallback to in-memory store
     }
   }
   return doctorsStore
+}
+
+export async function fetchDoctors(): Promise<DoctorRecord[]> {
+  return syncStoreFromStorage()
 }
 
 export async function getDoctorBySlug(slug: string): Promise<DoctorRecord | null> {
@@ -112,6 +119,7 @@ export async function getDoctorBySlug(slug: string): Promise<DoctorRecord | null
 }
 
 export async function toggleDoctorLeave(slug: string): Promise<boolean> {
+  syncStoreFromStorage()
   doctorsStore = doctorsStore.map((doc) =>
     doc.slug === slug ? { ...doc, is_on_leave: !doc.is_on_leave } : doc
   )
@@ -123,6 +131,7 @@ export async function toggleDoctorLeave(slug: string): Promise<boolean> {
 }
 
 export async function toggleDoctorActive(slug: string): Promise<boolean> {
+  syncStoreFromStorage()
   doctorsStore = doctorsStore.map((doc) =>
     doc.slug === slug ? { ...doc, is_active: !doc.is_active } : doc
   )
@@ -133,9 +142,73 @@ export async function toggleDoctorActive(slug: string): Promise<boolean> {
   return true
 }
 
+export async function moveDoctorToTrash(slug: string): Promise<boolean> {
+  syncStoreFromStorage()
+  doctorsStore = doctorsStore.map((doc) =>
+    doc.slug === slug ? { ...doc, is_trashed: true, is_active: false } : doc
+  )
+  safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
+  }
+  return true
+}
+
+export async function restoreDoctorFromTrash(slug: string): Promise<boolean> {
+  syncStoreFromStorage()
+  doctorsStore = doctorsStore.map((doc) =>
+    doc.slug === slug ? { ...doc, is_trashed: false } : doc
+  )
+  safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
+  }
+  return true
+}
+
+export async function permanentlyDeleteDoctors(slugs: string[]): Promise<boolean> {
+  if (!slugs || slugs.length === 0) return false
+  syncStoreFromStorage()
+  const targetSet = new Set(slugs)
+  doctorsStore = doctorsStore.filter((doc) => !targetSet.has(doc.slug))
+  safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
+  }
+  return true
+}
+
+export async function bulkUpdateDoctors(
+  slugs: string[],
+  updates: Partial<DoctorRecord>
+): Promise<boolean> {
+  if (!slugs || slugs.length === 0) return false
+  syncStoreFromStorage()
+  const targetSet = new Set(slugs)
+  doctorsStore = doctorsStore.map((doc) => {
+    if (!targetSet.has(doc.slug)) return doc
+    const nextDeptSlug = updates.department_slug ?? doc.department_slug
+    const nextDepts = updates.department_slug
+      ? Array.from(new Set([updates.department_slug, ...(doc.departments || []).filter((d) => d !== doc.department_slug)]))
+      : doc.departments
+    return {
+      ...doc,
+      ...updates,
+      department_slug: nextDeptSlug,
+      departments: nextDepts,
+    }
+  })
+  safeSetItem('clinicacure_admin_doctors', JSON.stringify(doctorsStore))
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('clinicacure_doctor_updated'))
+  }
+  return true
+}
+
 export async function saveDoctor(
   data: Partial<DoctorRecord> & { name: string; slug: string }
 ): Promise<DoctorRecord> {
+  syncStoreFromStorage()
   const existingIdx = doctorsStore.findIndex((d) => d.slug === data.slug)
 
   const deptSlug = data.department_slug || (existingIdx >= 0 ? doctorsStore[existingIdx].department_slug : 'general-medicine')

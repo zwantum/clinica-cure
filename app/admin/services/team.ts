@@ -77,13 +77,13 @@ const INITIAL_CONFIG: BookingConfig = {
   maxAdvanceDays: 30,
   defaultSlotMinutes: 20,
   bookingCutoffHours: 1,
-  emergencyHotline: '+91 92633 97076',
+  emergencyHotline: '+91 90316 13281',
   allowWalkIn: true,
 }
 
 const INITIAL_NOTIFICATIONS: NotificationChannel[] = [
-  { channel: 'Email', eventType: 'New OPD Booking Token', isEnabled: true, recipients: ['admin@clinicacure.in', 'care@clinicacure.in'] },
-  { channel: 'Email', eventType: 'New Website Patient Enquiry', isEnabled: true, recipients: ['admin@clinicacure.in', 'care@clinicacure.in'] },
+  { channel: 'Email', eventType: 'New OPD Booking Token', isEnabled: true, recipients: ['admin@clinicacure.in', 'clinicacure2022@gmail.com'] },
+  { channel: 'Email', eventType: 'New Website Patient Enquiry', isEnabled: true, recipients: ['admin@clinicacure.in', 'clinicacure2022@gmail.com'] },
   { channel: 'Email', eventType: 'Urgent Blood Requisition Alert', isEnabled: true, recipients: ['admin@clinicacure.in', 'bloodbank@clinicacure.in'] },
   { channel: 'Email', eventType: 'Voluntary Blood Donor Registration', isEnabled: true, recipients: ['admin@clinicacure.in', 'bloodbank@clinicacure.in'] },
   { channel: 'Email', eventType: 'Critical Blood Stock Alert (<3 units)', isEnabled: true, recipients: ['bloodbank@clinicacure.in'] },

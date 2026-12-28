@@ -9,7 +9,7 @@ export default function StatsSection() {
           <h2 className="font-display font-semibold text-slate-900 text-[22px] sm:text-3xl lg:text-[34px] leading-tight">
             Trusted Care. Proven Experience.
           </h2>
-          <p className="mt-2.5 text-[14px] sm:text-sm text-[#64748B] leading-relaxed">
+          <p className="mt-2.5 text-base text-[#64748B] leading-relaxed">
             Delivering comprehensive multi-speciality care with compassion, advanced medical facilities and experienced specialists.
           </p>
         </div>
@@ -27,7 +27,7 @@ export default function StatsSection() {
               <h3 className="mt-1.5 sm:mt-2.5 font-display font-semibold text-sm sm:text-base text-slate-900 leading-snug">
                 {stat.label}
               </h3>
-              <p className="mt-1 text-[13.5px] sm:text-xs text-[#64748B] leading-relaxed">
+              <p className="mt-1 text-sm text-[#64748B] leading-relaxed">
                 {stat.description}
               </p>
             </div>

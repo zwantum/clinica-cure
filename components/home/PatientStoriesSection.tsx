@@ -13,7 +13,13 @@ import {
   Award,
 } from 'lucide-react'
 import { fetchGoogleReviews } from '@/app/admin/services/reviews'
-import { extractYouTubeId, getYouTubeThumbnail, getYouTubeEmbedUrl } from '@/lib/youtube'
+import {
+  extractYouTubeId,
+  getYouTubeThumbnail,
+  getYouTubeEmbedUrl,
+  upgradeYouTubeThumbnail,
+  handleYouTubeThumbnailFallback,
+} from '@/lib/youtube'
 
 interface Testimonial {
   id: string
@@ -34,7 +40,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: 'Brain & Spine Problems Solutions',
     badge: 'Advanced Neurosurgery',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/NhdTWMe1sbk/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/NhdTWMe1sbk/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/NhdTWMe1sbk',
     department: 'Neurosurgery',
   },
@@ -44,7 +50,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: 'Inside Modular OT Complex',
     badge: 'Zero Infection Rate',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/l1g9AWc7OUk/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/l1g9AWc7OUk/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/l1g9AWc7OUk',
     department: 'Advanced Surgery',
   },
@@ -54,7 +60,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: '4 Years of Healthcare Trust',
     badge: '10,000+ Recoveries',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/Sj2wIDZ4ecA/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/Sj2wIDZ4ecA/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/Sj2wIDZ4ecA',
     department: 'Hospital Highlights',
   },
@@ -64,7 +70,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: 'Clinical Excellence & Care',
     badge: 'Patient-First Care',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/cRH_947GqeU/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/cRH_947GqeU/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/cRH_947GqeU',
     department: 'Critical Care',
   },
@@ -74,7 +80,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: '24x7 Emergency & ICU Care',
     badge: 'Rapid Trauma Care',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/V4Ew8qV7Mvk/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/V4Ew8qV7Mvk/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/V4Ew8qV7Mvk',
     department: 'Emergency & Trauma',
   },
@@ -84,7 +90,7 @@ const INITIAL_PATIENT_STORIES: Testimonial[] = [
     condition: 'Comprehensive Consultation & Care',
     badge: 'Compassionate Care',
     duration: 'Watch',
-    image: 'https://img.youtube.com/vi/JggjqS2Z40c/hqdefault.jpg',
+    image: 'https://img.youtube.com/vi/JggjqS2Z40c/maxresdefault.jpg',
     videoUrl: 'https://youtu.be/JggjqS2Z40c',
     department: 'General Care',
   },
@@ -331,7 +337,9 @@ export default function PatientStoriesSection({
                   condition: s.condition,
                   badge: s.outcome || 'Recovered',
                   duration: 'Watch',
-                  image: s.thumbnail || (ytId ? getYouTubeThumbnail(ytId) : '/images/patient-stories-hero-clean.webp'),
+                  image:
+                    upgradeYouTubeThumbnail(s.thumbnail, s.video_url) ||
+                    (ytId ? getYouTubeThumbnail(ytId, 'maxres') : '/images/patient-stories-hero-clean.webp'),
                   videoUrl: s.video_url,
                   department: s.department,
                   description: s.description,
@@ -519,6 +527,12 @@ export default function PatientStoriesSection({
                         src={activeStory.image}
                         alt={activeStory.name}
                         className="w-full h-full object-cover"
+                        onError={(e) => handleYouTubeThumbnailFallback(e.currentTarget)}
+                        onLoad={(e) => {
+                          if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                            handleYouTubeThumbnailFallback(e.currentTarget)
+                          }
+                        }}
                       />
 
                       {/* Big Circular Play Button (Centered overlay) */}
@@ -654,6 +668,12 @@ export default function PatientStoriesSection({
                         alt={t.name}
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        onError={(e) => handleYouTubeThumbnailFallback(e.currentTarget)}
+                        onLoad={(e) => {
+                          if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                            handleYouTubeThumbnailFallback(e.currentTarget)
+                          }
+                        }}
                       />
                       <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                         <span
@@ -717,6 +737,12 @@ export default function PatientStoriesSection({
                         alt={`${t.name} thumbnail`}
                         className="w-full h-full object-cover brightness-[0.9]"
                         loading="lazy"
+                        onError={(e) => handleYouTubeThumbnailFallback(e.currentTarget)}
+                        onLoad={(e) => {
+                          if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                            handleYouTubeThumbnailFallback(e.currentTarget)
+                          }
+                        }}
                       />
 
                       {/* Centered Mini Play Icon Overlay */}
@@ -810,7 +836,7 @@ export default function PatientStoriesSection({
                       <Users className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                     </div>
                     <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                      50,000+
+                      12,000+
                     </span>
                     <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                       Happy Patients
@@ -826,7 +852,7 @@ export default function PatientStoriesSection({
                       25+
                     </span>
                     <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
-                      Medical Specialities
+                      Medical Specialists
                     </span>
                   </div>
 
@@ -836,7 +862,7 @@ export default function PatientStoriesSection({
                       <Activity className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                     </div>
                     <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                      7,500+
+                      6,000+
                     </span>
                     <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                       Successful Surgeries
@@ -849,7 +875,7 @@ export default function PatientStoriesSection({
                       <Award className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                     </div>
                     <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                      8+
+                      5+
                     </span>
                     <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                       Years of Care

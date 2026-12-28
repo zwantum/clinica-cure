@@ -15,46 +15,46 @@ import { siteConfig } from '@/config/site'
 
 const APPOINTMENT_FAQS = [
   {
-    q: 'Do I need to make an advance online payment to confirm my appointment?',
-    a: 'No advance payment is needed when booking online. You will receive an instant digital OPD Token reference ID, and consultation fees can be paid conveniently at the hospital registration counter on your arrival via Cash, UPI, Debit/Credit Card, or Cashless Insurance.',
+    q: 'Do I need to pay online to book my appointment?',
+    a: 'No online payment is required at the time of booking. You will receive a booking reference ID upon confirmation, and consultation fees can be settled at the hospital reception desk when you arrive.',
   },
   {
     q: 'What should I do in an acute emergency or trauma situation?',
-    a: 'For urgent medical emergencies, head straight to our 24x7 Emergency & Trauma Centre at Bariatu Road, Ranchi, or immediately dial our emergency helpline (+91 92633 97076). Emergency cases do not require prior OPD appointment scheduling and receive immediate triage intervention.',
+    a: 'For urgent medical emergencies, visit our 24x7 Emergency & Trauma Care centre at Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand), or call our emergency helpline (+91 90316 13281). Emergency cases are attended to immediately without a prior OPD booking.',
   },
   {
     q: 'Can I reschedule or cancel my booked appointment slot?',
-    a: 'Yes, absolutely. You can reschedule or cancel your appointment at any time without penalty by contacting our OPD Reception Desk via WhatsApp or telephone call. Simply quote your Token ID (e.g., APT-XXXXXX) for instant rescheduling.',
+    a: 'Yes. You can reschedule or cancel your appointment by calling our OPD Reception Desk at +91 92633 97076 and sharing your Booking Reference ID.',
   },
   {
-    q: 'Are cashless mediclaim policies and Ayushman Bharat cards accepted for OPD visits?',
-    a: 'Clinica Cure is empaneled with major health insurance TPAs and Ayushman Bharat. While routine outpatient consultations are typically self-paid (subject to specific OPD rider insurance), all subsequent daycare procedures, surgeries, admissions, and advanced diagnostics are covered under cashless processing at our on-site TPA Desk.',
+    q: 'What should I bring for my consultation?',
+    a: 'Please carry a valid ID along with any previous prescriptions, diagnostic reports, or current medication details so your consulting doctor has complete context.',
   },
   {
     q: 'How early should I arrive before my scheduled appointment time?',
-    a: 'We recommend arriving 15 minutes prior to your designated consultation slot. This allows our reception team to verify your vitals (Blood Pressure, SpO2, Temperature, Weight) and pull up previous records so your face-to-face consultation with the specialist is smooth and punctual.',
+    a: 'We recommend arriving 15 minutes before your scheduled consultation slot to complete registration and initial vitals smoothly.',
   },
 ]
 
 const VALUE_PILLARS = [
   {
-    title: 'Zero Consultation Queue',
-    desc: 'Tokens are prioritized by allocated time window, drastically reducing hospital waiting lounge delays.',
+    title: 'Scheduled OPD Slots',
+    desc: 'Choose from each doctor’s live scheduled days and available time slots to plan your visit smoothly.',
     icon: Clock,
   },
   {
-    title: 'Transparent Hospital Billing',
-    desc: 'Standardized OPD consultation rates with detailed itemized receipts for insurance and mediclaim reimbursement.',
+    title: 'Clear Consultation Process',
+    desc: 'Receive an instant booking reference ID and complete registration easily at our hospital reception.',
     icon: CreditCard,
   },
   {
-    title: 'Integrated Diagnostics',
-    desc: 'Pathology labs, Digital X-Ray, 4D Ultrasound, ECG, and Pharmacy operate in the same building for same-day evaluation.',
+    title: 'In-House Diagnostics',
+    desc: 'Pathology and imaging support are available within the hospital to assist with timely medical evaluation.',
     icon: Activity,
   },
   {
-    title: 'Empathetic Patient Care',
-    desc: 'Our nursing coordinators and guest relationship officers guide you personally from arrival to discharge.',
+    title: 'Compassionate Care Team',
+    desc: 'Our doctors, nurses, and reception staff guide you clearly from check-in through follow-up care.',
     icon: HeartHandshake,
   },
 ]

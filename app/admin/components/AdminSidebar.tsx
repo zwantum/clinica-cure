@@ -28,9 +28,11 @@ import {
   Image,
   SlidersHorizontal,
   Compass,
+  Briefcase,
 } from 'lucide-react'
 import { hasPermission } from '../lib/permissions'
 import { StaffUser } from '../types'
+import { siteConfig } from '@/config/site'
 
 interface AdminSidebarProps {
   user: StaffUser | null
@@ -101,7 +103,7 @@ export function AdminSidebar({
       label: 'Blood Bank',
       icon: Droplet,
       href: '/admin/blood-bank',
-      allowed: hasPermission(role, 'blood-bank', 'view', user?.permissions),
+      allowed: siteConfig.features.bloodBank && hasPermission(role, 'blood-bank', 'view', user?.permissions),
       submenu: [
         { label: 'Blood Stock', href: '/admin/blood-bank' },
         { label: 'Requests', href: '/admin/blood-bank/requests', icon: Clock },
@@ -128,6 +130,13 @@ export function AdminSidebar({
       icon: Video,
       href: '/admin/patient-stories',
       allowed: hasPermission(role, 'patient-stories', 'view', user?.permissions),
+    },
+    {
+      id: 'careers',
+      label: 'Careers & Jobs',
+      icon: Briefcase,
+      href: '/admin/careers',
+      allowed: hasPermission(role, 'careers', 'view', user?.permissions),
     },
     {
       id: 'blog',

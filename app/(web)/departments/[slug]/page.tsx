@@ -33,10 +33,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const dept = departments.find((d) => d.slug === slug || d.aliases?.includes(slug))
   if (!dept) return { title: 'Department Not Found' }
+  const deptData = getDepartmentData(dept.slug, dept.name)
 
   return {
-    title: `${dept.name} Department | Clinica Cure Hospital Ranchi`,
-    description: `Expert clinical care, OPD consultation and advanced treatment in ${dept.name} at Clinica Cure Hospital, Bariatu, Ranchi. 24x7 emergency and intensive care support.`,
+    title: `${dept.name} Department in Ranchi | Clinica Cure Hospital`,
+    description: `${deptData.subtitle} — Consult experienced ${dept.name} specialists at Clinica Cure Hospital, Bariatu, Ranchi. Book OPD appointments and access 24x7 emergency care.`,
+    keywords: [
+      `${dept.name} in Ranchi`,
+      `${dept.name} specialist Bariatu`,
+      `Clinica Cure Hospital ${dept.name}`,
+      'multi-speciality hospital Ranchi',
+    ],
   }
 }
 

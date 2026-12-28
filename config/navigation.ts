@@ -1,3 +1,5 @@
+import { siteConfig } from './site'
+
 export const navigation = {
   main: [
     { label: 'Home', href: '/' },
@@ -10,7 +12,10 @@ export const navigation = {
     },
     { label: 'Patient Stories', href: '/patient-stories' },
     { label: 'Core Partners', href: '/core-partners' },
-    { label: 'Blood Bank & Donation', href: '/blood-bank' },
+    { label: 'Careers', href: '/careers' },
+    ...(siteConfig.features.bloodBank
+      ? [{ label: 'Blood Bank & Donation', href: '/blood-bank' }]
+      : []),
     { label: 'Blog', href: '/blog' },
     { label: 'Contact Us', href: '/contact' },
   ],

@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Search,
   Droplet,
+  Briefcase,
 } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 
@@ -212,19 +213,21 @@ export default function MobileNavigation({ isOpen, onClose, onOpenSearch }: Mobi
               <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all" />
             </Link>
 
-            <Link
-              href="/blood-bank"
-              onClick={onClose}
-              className="group flex items-center justify-between py-2.5 px-2.5 border-b border-slate-100/80 hover:text-[#0E6B60] hover:bg-slate-50/80 rounded-xl transition-all"
-            >
-              <span className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
-                  <Droplet className="w-4 h-4" strokeWidth={1.8} />
+            {siteConfig.features.bloodBank && (
+              <Link
+                href="/blood-bank"
+                onClick={onClose}
+                className="group flex items-center justify-between py-2.5 px-2.5 border-b border-slate-100/80 hover:text-[#0E6B60] hover:bg-slate-50/80 rounded-xl transition-all"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+                    <Droplet className="w-4 h-4" strokeWidth={1.8} />
+                  </span>
+                  <span className="font-medium text-slate-800 group-hover:text-[#0E6B60]">Blood Bank &amp; Donation</span>
                 </span>
-                <span className="font-medium text-slate-800 group-hover:text-[#0E6B60]">Blood Bank &amp; Donation</span>
-              </span>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all" />
-            </Link>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all" />
+              </Link>
+            )}
 
             <Link
               href="/blog"
@@ -236,6 +239,20 @@ export default function MobileNavigation({ isOpen, onClose, onOpenSearch }: Mobi
                   <Newspaper className="w-4 h-4" strokeWidth={1.8} />
                 </span>
                 <span className="font-medium text-slate-800 group-hover:text-[#0E6B60]">Blog</span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all" />
+            </Link>
+
+            <Link
+              href="/careers"
+              onClick={onClose}
+              className="group flex items-center justify-between py-2.5 px-2.5 border-b border-slate-100/80 hover:text-[#0E6B60] hover:bg-slate-50/80 rounded-xl transition-all"
+            >
+              <span className="flex items-center gap-3">
+                <span className="w-7 h-7 rounded-lg bg-[#0E6B60]/10 text-[#0E6B60] flex items-center justify-center">
+                  <Briefcase className="w-4 h-4" strokeWidth={1.8} />
+                </span>
+                <span className="font-medium text-slate-800 group-hover:text-[#0E6B60]">Careers</span>
               </span>
               <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all" />
             </Link>
@@ -258,7 +275,7 @@ export default function MobileNavigation({ isOpen, onClose, onOpenSearch }: Mobi
           {/* Emergency & Location Quick Card */}
           <div className="pt-4 border-t border-slate-100 space-y-3">
             <a
-              href={`tel:${siteConfig.phoneRaw}`}
+              href={`tel:${siteConfig.emergencyPhoneRaw}`}
               className="flex items-center justify-between p-3.5 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-2xl shadow-md"
             >
               <div className="flex items-center gap-2.5">
@@ -268,7 +285,7 @@ export default function MobileNavigation({ isOpen, onClose, onOpenSearch }: Mobi
                 </span>
                 <div className="leading-tight">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-red-100">Emergency 24x7</span>
-                  <span className="block text-sm font-extrabold">{siteConfig.phone}</span>
+                  <span className="block text-sm font-extrabold">{siteConfig.emergencyPhone}</span>
                 </div>
               </div>
               <span className="text-xs bg-white/20 px-2.5 py-1 rounded-lg font-semibold">Call Now</span>

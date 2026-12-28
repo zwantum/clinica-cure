@@ -2,9 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   ShieldCheck,
-  Users,
-  Award,
-  Clock,
   PhoneCall,
   Calendar,
   ArrowRight,
@@ -19,33 +16,33 @@ import DepartmentsDirectory from '@/components/departments/DepartmentsDirectory'
 export const metadata: Metadata = {
   title: 'Medical Specialities & Clinical Departments | Clinica Cure Hospital Ranchi',
   description:
-    'Explore 20+ specialized clinical departments at Clinica Cure Hospital Bariatu Ranchi — Neurosurgery, Joint Replacement, Cardiology, Laparoscopy, Critical Care, Maternity and more.',
+    'Explore multi-speciality clinical departments at Clinica Cure Hospital, Bariatu, Ranchi — General Medicine, General & Laparoscopic Surgery, Neurosurgery, Orthopaedics, Cardiology, Gynaecology, Paediatrics, Radiology and 24x7 Emergency Care.',
 }
 
 // Clinical excellence pillars for departments
 const CLINICAL_PILLARS = [
   {
-    title: 'Multidisciplinary Medical Boards',
+    title: 'Collaborative Specialist Care',
     description:
-      'Complex surgical and trauma cases are reviewed collaboratively by senior department heads to determine the safest clinical course.',
+      'Complex medical and surgical cases are coordinated across experienced consultants to plan safe, effective treatment.',
     icon: Stethoscope,
   },
   {
-    title: 'Minimally Invasive Care',
+    title: 'Comprehensive Clinical & Surgical Care',
     description:
-      'Advanced 4K laparoscopy, keyhole arthroscopy, and endoscopic neurosurgery ensure shorter hospital stays and rapid recovery.',
+      'From routine OPD consultations to specialized surgical and inpatient procedures, our departments support every stage of recovery.',
     icon: Activity,
   },
   {
     title: '24x7 Emergency & Critical Care',
     description:
-      'Every major speciality is supported around the clock by our dedicated emergency physicians, intensivists, and modern ICUs.',
+      'Every clinical speciality is supported around the clock by emergency physicians, intensivists, and ICU care.',
     icon: ShieldCheck,
   },
   {
-    title: 'Transparent Clinical Practice',
+    title: 'Patient-First Clinical Practice',
     description:
-      'Ethical patient counseling, clear diagnostic explanations, and complete transparency with cashless insurance support.',
+      'Clear medical explanations, thoughtful diagnostic evaluation, and compassionate guidance for patients and families.',
     icon: Heart,
   },
 ]
@@ -54,13 +51,13 @@ export default function DepartmentsPage() {
   return (
     <div className="bg-white min-h-screen text-slate-800">
       {/* ── 1. FULL-WIDTH HERO SECTION (Matching Site Standard) ── */}
-      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-6 sm:py-8 md:py-9 lg:py-16 min-h-[320px] sm:min-h-[380px] md:min-h-[400px] lg:min-h-[460px] flex items-center">
+      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-8 sm:py-9 md:py-10 lg:py-12 min-h-[240px] sm:min-h-[260px] md:min-h-[280px] lg:min-h-[310px] flex items-center">
         {/* Department / Medical Team Hero Image with subtle fade */}
         <div className="absolute top-0 bottom-0 right-0 w-full sm:w-[85%] md:w-[72%] lg:w-[66%] xl:w-[62%] 2xl:w-[58%] pointer-events-none select-none z-0">
           <img
             src="/images/core-partners-team.webp"
             alt="Clinica Cure Medical Specialists Faculty"
-            className="w-full h-full object-cover object-[20%_top] md:object-[26%_top] lg:object-[30%_top] [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.25)_8%,rgba(0,0,0,0.85)_18%,black_30%,black_100%)] opacity-35 sm:opacity-50 md:opacity-95 lg:opacity-100"
+            className="w-full h-full object-cover object-[20%_35%] md:object-[26%_35%] lg:object-[30%_35%] [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.25)_8%,rgba(0,0,0,0.85)_18%,black_30%,black_100%)] opacity-35 sm:opacity-50 md:opacity-95 lg:opacity-100"
           />
         </div>
 
@@ -78,11 +75,6 @@ export default function DepartmentsPage() {
               <span className="text-slate-700 font-medium">Departments</span>
             </nav>
 
-            {/* Category Tagline */}
-            <span className="text-xs sm:text-sm font-bold text-[#0E746D] uppercase tracking-wider block mb-2 sm:mb-2.5">
-              CLINICAL SPECIALITIES &amp; DIVISIONS
-            </span>
-
             {/* Heading */}
             <h1 className="font-display font-semibold text-slate-900 text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.14] tracking-tight">
               Medical
@@ -91,71 +83,8 @@ export default function DepartmentsPage() {
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-[14px] sm:text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-              From round-the-clock emergency and intensive critical care to advanced laparoscopic surgeries, brain &amp; spine neurosurgery, cardiology, and maternity - discover our multidisciplinary medical departments in Bariatu, Ranchi.
+              From consultation to advanced treatment, explore our multi-speciality medical departments and experienced specialists at Clinica Cure Hospital, Bariatu, Ranchi.
             </p>
-
-            {/* 4 Feature Badges in ONE SINGLE ROW */}
-            <div className="mt-6 sm:mt-7 pt-4 sm:pt-5 border-t border-slate-200/80 flex flex-wrap sm:flex-nowrap items-center gap-3.5 sm:gap-4 md:gap-5 lg:gap-6 w-fit">
-              {/* Badge 1 */}
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 lg:w-9 lg:h-9 rounded-full bg-[#E8F7F4] text-[#0E746D] flex items-center justify-center shrink-0 shadow-2xs">
-                  <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" strokeWidth={2} />
-                </div>
-                <div>
-                  <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    20 Divisions
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Specialised Care
-                  </div>
-                </div>
-              </div>
-
-              {/* Badge 2 */}
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 lg:w-9 lg:h-9 rounded-full bg-[#E8F7F4] text-[#0E746D] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Users className="w-4 h-4 sm:w-4.5 sm:h-4.5" strokeWidth={2} />
-                </div>
-                <div>
-                  <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    34+ Doctors
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Senior Faculty
-                  </div>
-                </div>
-              </div>
-
-              {/* Badge 3 */}
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 lg:w-9 lg:h-9 rounded-full bg-[#E8F7F4] text-[#0E746D] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Award className="w-4 h-4 sm:w-4.5 sm:h-4.5" strokeWidth={2} />
-                </div>
-                <div>
-                  <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    Modern OTs
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Modular Suites
-                  </div>
-                </div>
-              </div>
-
-              {/* Badge 4 */}
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 lg:w-9 lg:h-9 rounded-full bg-[#E8F7F4] text-[#0E746D] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Clock className="w-4 h-4 sm:w-4.5 sm:h-4.5" strokeWidth={2} />
-                </div>
-                <div>
-                  <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    24x7 Critical Care
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Emergency &amp; ICU
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

@@ -16,7 +16,7 @@ import {
   Building2,
   HeartHandshake,
 } from 'lucide-react'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import { departments } from '@/config/navigation'
 import { siteConfig } from '@/config/site'
 
@@ -37,7 +37,7 @@ const QUICK_SERVICES = [
   {
     title: '24x7 Emergency Response',
     subtitle: 'Call immediate dispatch & ambulance',
-    href: `tel:${siteConfig.phoneRaw}`,
+    href: `tel:${siteConfig.emergencyPhoneRaw}`,
     icon: PhoneCall,
     badge: '24x7',
     badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
@@ -48,12 +48,12 @@ const QUICK_SERVICES = [
     subtitle: 'Surgeons, intensivists & consultants in Ranchi',
     href: '/doctors',
     icon: UserRound,
-    badge: `${SEED_DOCTORS.length} Specialists`,
+    badge: 'Specialists',
     badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
   },
   {
     title: 'Hospital Location & Directions',
-    subtitle: 'Bariatu Road, Ranchi, Jharkhand - 834009',
+    subtitle: siteConfig.address,
     href: siteConfig.mapsUrl,
     icon: MapPin,
     badge: 'Map',
@@ -102,19 +102,21 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
 
+  const liveDoctors = useLiveDoctors()
+
   if (!isOpen) return null
 
   const q = query.trim().toLowerCase()
 
   // Filter Doctors
   const matchedDoctors = q
-    ? SEED_DOCTORS.filter(
+    ? liveDoctors.filter(
         (doc) =>
           doc.name.toLowerCase().includes(q) ||
           doc.designation.toLowerCase().includes(q) ||
           doc.short_title?.toLowerCase().includes(q) ||
           doc.qualifications.some((qual) => qual.toLowerCase().includes(q)) ||
-          doc.specializations.some((s) => s.toLowerCase().includes(q)) ||
+          (doc.specializations || []).some((s) => s.toLowerCase().includes(q)) ||
           doc.departments.some((d) => d.toLowerCase().includes(q))
       )
     : []
@@ -248,7 +250,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                               {doc.designation}
                             </p>
                             <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                              {doc.specializations.slice(0, 3).join(' • ')}
+                              {(doc.specializations || []).slice(0, 3).join(' • ')}
                             </p>
                           </div>
                           <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#0E6B60] group-hover:translate-x-0.5 transition-all shrink-0" />

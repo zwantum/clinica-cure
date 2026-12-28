@@ -12,7 +12,7 @@ export default function PatientStoriesPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* ── HERO SECTION: PATIENT STORIES & TESTIMONIALS ── */}
-      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-10 sm:py-8 md:py-9 lg:py-16 min-h-[380px] sm:min-h-[380px] md:min-h-[400px] lg:min-h-[460px] flex items-center">
+      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-9 sm:py-10 md:py-11 lg:py-14 min-h-[300px] sm:min-h-[330px] md:min-h-[360px] lg:min-h-[400px] flex items-center">
         {/* Doctor & Patient Photo with "Grateful for a Second Chance" quote */}
         <div className="absolute top-0 bottom-0 right-0 w-full sm:w-[85%] md:w-[70%] lg:w-[60%] xl:w-[54%] pointer-events-none select-none z-0">
           <img
@@ -28,11 +28,6 @@ export default function PatientStoriesPage() {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 relative z-10 w-full">
           {/* Heading & Subtitle Block */}
           <div className="max-w-xl md:max-w-[500px] lg:max-w-xl">
-            {/* Tagline */}
-            <span className="text-xs sm:text-sm font-bold text-[#0E746D] uppercase tracking-wider block mb-2 sm:mb-2.5">
-              REAL PATIENT RECOVERIES
-            </span>
-
             {/* Main Heading */}
             <h1 className="font-display font-semibold text-slate-900 text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.12] tracking-tight">
               Patient Stories &amp; <br />

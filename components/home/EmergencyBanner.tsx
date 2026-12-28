@@ -34,7 +34,7 @@ export default function EmergencyBanner() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {/* Card 1: Call Emergency */}
               <a
-                href={`tel:${siteConfig.phoneRaw}`}
+                href={`tel:${siteConfig.emergencyPhoneRaw}`}
                 className="bg-white rounded-2xl p-3 sm:p-3 md:p-3.5 lg:p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-all shadow-sm group min-w-0"
               >
                 <span className="w-9 h-9 sm:w-10 sm:h-10 md:w-10 md:h-10 lg:w-11 lg:h-11 rounded-full bg-[#FFF1F1] text-red-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -45,7 +45,7 @@ export default function EmergencyBanner() {
                     Call Emergency
                   </span>
                   <span className="block font-display font-extrabold text-[#D94B4B] text-xs sm:text-[12px] md:text-sm lg:text-[15px] mt-0.5 whitespace-nowrap group-hover:text-red-700 transition-colors truncate">
-                    {siteConfig.phone}
+                    {siteConfig.emergencyPhone}
                   </span>
                   <span className="block text-[9.5px] md:text-[10.5px] text-slate-400 mt-0.5 truncate">
                     24x7 Immediate Dispatch

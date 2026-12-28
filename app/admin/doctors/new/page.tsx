@@ -30,6 +30,7 @@ import { PageHeader } from '../../components/PageHeader'
 import { saveDoctor } from '../../services/doctors'
 import { DoctorRecord, DoctorExpertiseItem, DoctorScheduleItem, DoctorMetricBadge, DoctorCtaBanner } from '../../types'
 import { departments } from '@/config/navigation'
+import { compressUploadedImage } from '@/lib/compressImage'
 
 export default function NewDoctorPage() {
   const router = useRouter()
@@ -138,32 +139,30 @@ export default function NewDoctorPage() {
     }))
   }
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setFormData((prev) => ({ ...prev, profile_image: reader.result as string }))
-        }
+      try {
+        const compressed = await compressUploadedImage(file, 800, 1000, 0.85)
+        setFormData((prev) => ({ ...prev, profile_image: compressed }))
+      } catch {
+        // ignore invalid file
       }
-      reader.readAsDataURL(file)
     }
   }
 
-  const handleCtaImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCtaImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setFormData((prev) => ({
-            ...prev,
-            cta_banner: { ...(prev.cta_banner || {}), image: reader.result as string },
-          }))
-        }
+      try {
+        const compressed = await compressUploadedImage(file, 1200, 800, 0.85)
+        setFormData((prev) => ({
+          ...prev,
+          cta_banner: { ...(prev.cta_banner || {}), image: compressed },
+        }))
+      } catch {
+        // ignore invalid file
       }
-      reader.readAsDataURL(file)
     }
   }
 
@@ -605,6 +604,41 @@ export default function NewDoctorPage() {
             <p className="text-[11px] text-[#5F6B7A] mt-1">
               Displayed on doctor hero badge and consultation token passes.
             </p>
+          </div>
+
+          <div className="p-4 rounded-xl border border-[#E5EAF0] bg-[#F7F8FA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-[#172033]">
+                Profile Visibility Status
+              </span>
+              <span className="text-[11px] text-[#5F6B7A]">
+                Draft doctors are saved in your roster but hidden from public pages, search, and appointment booking.
+              </span>
+            </div>
+            <div className="inline-flex rounded-lg border border-[#E5EAF0] bg-white p-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, is_active: true })}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  formData.is_active !== false
+                    ? 'bg-[#0E746D] text-white shadow-2xs'
+                    : 'text-[#5F6B7A] hover:text-[#172033]'
+                }`}
+              >
+                Published
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, is_active: false })}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  formData.is_active === false
+                    ? 'bg-amber-500 text-white shadow-2xs'
+                    : 'text-[#5F6B7A] hover:text-[#172033]'
+                }`}
+              >
+                Draft (Hidden)
+              </button>
+            </div>
           </div>
         </div>
 

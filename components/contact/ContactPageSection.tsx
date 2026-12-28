@@ -94,10 +94,10 @@ export default function ContactPageSection() {
                   Visit Our Hospital
                 </h3>
                 <p className="text-[14px] sm:text-xs md:text-[11.5px] lg:text-xs xl:text-sm text-slate-600 mt-1 leading-snug">
-                  Bariatu Road, Ranchi,
+                  Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave,
                 </p>
                 <p className="text-[14px] sm:text-xs md:text-[11.5px] lg:text-xs xl:text-sm text-slate-600 leading-snug">
-                  Jharkhand - 834009
+                  Bariatu, Ranchi – 834009 (Jharkhand)
                 </p>
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function ContactPageSection() {
                   24x7 Emergency
                 </h3>
                 <p className="font-display font-bold text-slate-900 text-xs sm:text-sm md:text-[12.5px] lg:text-[13px] xl:text-base mt-0.5 whitespace-nowrap">
-                  {siteConfig.phone}
+                  {siteConfig.emergencyPhone}
                 </p>
                 <p className="text-[11px] md:text-[11px] lg:text-[11px] xl:text-xs text-slate-500 mt-0.5 leading-snug">
                   Ambulance &amp; Critical Care
@@ -159,7 +159,7 @@ export default function ContactPageSection() {
             </div>
             <div className="mt-2.5 md:mt-3 lg:mt-2.5 xl:mt-3">
               <a
-                href={`tel:${siteConfig.phoneRaw}`}
+                href={`tel:${siteConfig.emergencyPhoneRaw}`}
                 className="inline-flex md:w-full lg:w-auto items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white text-[11px] md:text-[11px] lg:text-xs font-semibold shadow-xs transition-colors whitespace-nowrap"
               >
                 <Phone className="w-3 h-3 md:w-3 md:h-3 lg:w-3.5 lg:h-3.5 fill-white shrink-0" />
@@ -178,7 +178,7 @@ export default function ContactPageSection() {
                 <h3 className="font-display font-bold text-slate-900 text-sm sm:text-base md:text-[13px] lg:text-sm xl:text-base leading-snug">
                   Email Us
                 </h3>
-                <p className="font-display font-bold text-slate-900 text-[11px] sm:text-xs md:text-[11.5px] lg:text-[11.5px] xl:text-[13.5px] 2xl:text-base mt-0.5 truncate break-all sm:break-normal" title={siteConfig.email}>
+                <p className="font-display font-bold text-slate-900 text-xs sm:text-xs md:text-[11.5px] lg:text-xs xl:text-[13px] mt-0.5 break-all" title={siteConfig.email}>
                   {siteConfig.email}
                 </p>
                 <p className="text-[11px] md:text-[11px] lg:text-[11px] xl:text-xs text-slate-500 mt-0.5 leading-snug">
@@ -207,7 +207,7 @@ export default function ContactPageSection() {
               <h2 className="font-display font-bold text-slate-900 text-2xl sm:text-3xl mt-1.5 leading-snug">
                 How Can We Help You?
               </h2>
-              <p className="text-[14px] sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              <p className="text-base text-slate-600 mt-2 leading-relaxed">
                 Have a medical query, need more information or want to book an appointment? Fill out the form below and our team will get back to you.
               </p>
 
@@ -303,7 +303,7 @@ export default function ContactPageSection() {
                       <input
                         required
                         type="text"
-                        placeholder="e.g. Appointment, Insurance, Reports"
+                        placeholder="e.g. Appointment, Consultation, General Enquiry"
                         value={formData.subject}
                         onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                         className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-3.5 h-11 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:outline-none focus:border-[#0E746D] transition-all shadow-2xs"
@@ -370,7 +370,7 @@ export default function ContactPageSection() {
               <h3 className="font-display font-bold text-slate-900 text-xl sm:text-2xl lg:text-[23px] xl:text-[30px] leading-tight mt-1.5">
                 Your Health<br />Is Our Priority
               </h3>
-              <p className="text-[14px] sm:text-[13px] xl:text-sm text-slate-600 mt-2.5 leading-relaxed max-w-[260px] sm:max-w-none md:max-w-[280px] lg:max-w-[195px] xl:max-w-[290px]">
+              <p className="text-base text-slate-600 mt-2.5 leading-relaxed max-w-[260px] sm:max-w-none md:max-w-[280px] lg:max-w-[195px] xl:max-w-[290px]">
                 Whether it&apos;s a routine check-up, specialist consultation or emergency care, our team is always ready to support you.
               </p>
 
@@ -379,9 +379,9 @@ export default function ContactPageSection() {
                 {[
                   'Quick appointment assistance',
                   'Guidance on departments & doctors',
-                  'Information on health packages',
-                  'Insurance & cashless support',
-                  'Lab and diagnostic queries',
+                  '24x7 emergency & ambulance care',
+                  'OPD & specialist consultation timings',
+                  'Patient support & hospital enquiries',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2 sm:gap-2.5">
                     <span className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-[#0E746D] text-white flex items-center justify-center shrink-0 shadow-2xs">
@@ -396,38 +396,12 @@ export default function ContactPageSection() {
             </div>
 
             {/* Doctor Image Overlay on the Right (Transparent Portrait matching reference design) */}
-            <div className="hidden sm:block absolute -right-3 sm:-right-5 md:-right-6 lg:-right-2 xl:-right-5 bottom-[75px] sm:bottom-[82px] lg:bottom-[90px] xl:bottom-[78px] w-[240px] sm:w-[280px] md:w-[310px] lg:w-[250px] xl:w-[345px] 2xl:w-[370px] pointer-events-none select-none z-0">
+            <div className="hidden sm:block absolute -right-3 sm:-right-5 md:-right-6 lg:-right-2 xl:-right-5 bottom-0 w-[240px] sm:w-[280px] md:w-[310px] lg:w-[250px] xl:w-[345px] 2xl:w-[370px] pointer-events-none select-none z-0">
               <img
                 src="/images/contact-doctor-transparent.png"
                 alt="Clinica Cure Specialist Doctor"
                 className="w-full h-auto object-contain [mask-image:linear-gradient(to_bottom,black_88%,transparent_100%)]"
               />
-            </div>
-
-            {/* Bottom Inner Card: Prefer to book directly? */}
-            <div className="bg-white border border-[#D2EDE7] rounded-2xl p-3.5 sm:p-4 lg:p-3.5 xl:p-4.5 mt-6 sm:mt-8 z-10 relative flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-3.5 xl:gap-4 shadow-2xs">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-9 lg:h-9 xl:w-11 xl:h-11 rounded-full bg-[#E2F5F0] text-[#0E746D] flex items-center justify-center shrink-0">
-                  <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#0E746D]" strokeWidth={1.8} />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-display font-bold text-slate-900 text-xs sm:text-sm leading-tight">
-                    Prefer to book directly?
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">
-                    Schedule your appointment online in just a few steps.
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                href="/book-appointment"
-                className="w-full xl:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#0E746D] hover:bg-[#0b5c57] text-white text-xs sm:text-[13px] font-semibold transition-all shadow-sm shrink-0 whitespace-nowrap"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Book Appointment</span>
-                <span>→</span>
-              </Link>
             </div>
           </div>
         </div>
@@ -438,7 +412,7 @@ export default function ContactPageSection() {
             <h2 className="font-display font-semibold text-slate-900 text-xl sm:text-2xl lg:text-3xl">
               Find us on the Map
             </h2>
-            <p className="mt-1 text-[14px] sm:text-sm text-slate-600 leading-relaxed">
+            <p className="mt-1 text-base text-slate-600 leading-relaxed">
               Visit us at our hospital in Bariatu, Ranchi. We are well connected and easily accessible.
             </p>
           </div>
@@ -516,7 +490,7 @@ export default function ContactPageSection() {
               </h2>
 
               {/* Subtext */}
-              <p className="mt-2 text-[14px] sm:text-sm md:text-[13px] lg:text-sm xl:text-base text-slate-600 leading-relaxed max-w-xl">
+              <p className="mt-2 text-base text-slate-600 leading-relaxed max-w-xl">
                 Modern infrastructure, advanced technology and a compassionate team — all under one roof at Bariatu, Ranchi.
               </p>
 
@@ -528,7 +502,7 @@ export default function ContactPageSection() {
                     <Users className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[19px] lg:text-[26px] text-[#0E746D] leading-none">
-                    50,000+
+                    12,000+
                   </span>
                   <span className="mt-1 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Happy Patients
@@ -544,7 +518,7 @@ export default function ContactPageSection() {
                     25+
                   </span>
                   <span className="mt-1 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
-                    Medical Specialities
+                    Medical Specialists
                   </span>
                 </div>
 
@@ -554,7 +528,7 @@ export default function ContactPageSection() {
                     <Activity className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[19px] lg:text-[26px] text-[#0E746D] leading-none">
-                    7,500+
+                    6,000+
                   </span>
                   <span className="mt-1 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Successful Surgeries
@@ -567,7 +541,7 @@ export default function ContactPageSection() {
                     <Award className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[19px] lg:text-[26px] text-[#0E746D] leading-none">
-                    8+
+                    5+
                   </span>
                   <span className="mt-1 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Years of Care

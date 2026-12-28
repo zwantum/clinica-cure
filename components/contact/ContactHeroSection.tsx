@@ -35,8 +35,8 @@ export default function ContactHeroSection() {
           </h1>
 
           {/* Description */}
-          <p className="mt-2 sm:mt-2.5 text-[14px] sm:text-sm md:text-[13px] lg:text-sm xl:text-[15px] text-slate-600 leading-relaxed max-w-lg md:max-w-[390px] lg:max-w-[440px] xl:max-w-xl">
-            We are here to help you with appointments, medical queries, diagnostic services, insurance assistance or emergency support.
+          <p className="mt-2 sm:mt-2.5 text-base text-slate-600 leading-relaxed max-w-lg md:max-w-[390px] lg:max-w-[440px] xl:max-w-xl">
+            We are here to help you with appointments, specialist consultations, OPD enquiries, or 24x7 emergency support.
           </p>
         </div>
       </div>

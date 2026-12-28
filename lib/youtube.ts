@@ -31,12 +31,50 @@ export function extractYouTubeId(urlOrId: string): string | null {
   return null
 }
 
-export function getYouTubeThumbnail(videoId: string, quality: 'maxres' | 'hq' | 'mq' = 'hq'): string {
+export function getYouTubeThumbnail(
+  videoId: string,
+  quality: 'maxres' | 'sd' | 'hq' | 'mq' = 'maxres'
+): string {
   const id = extractYouTubeId(videoId) || videoId
   if (quality === 'maxres') {
     return `https://img.youtube.com/vi/${id}/maxresdefault.jpg`
   }
+  if (quality === 'sd') {
+    return `https://img.youtube.com/vi/${id}/sddefault.jpg`
+  }
+  if (quality === 'mq') {
+    return `https://img.youtube.com/vi/${id}/mqdefault.jpg`
+  }
   return `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+}
+
+/**
+ * Upgrades low-resolution YouTube thumbnail URLs (hqdefault/mqdefault/default)
+ * to HD maxresdefault.jpg when a YouTube video ID is present.
+ */
+export function upgradeYouTubeThumbnail(thumbnail?: string | null, videoUrl?: string | null): string {
+  const trimmed = (thumbnail || '').trim()
+  const ytIdFromThumb = trimmed.match(/img\.youtube\.com\/vi\/([a-zA-Z0-9_-]{11})\/(?:hqdefault|mqdefault|sddefault|default)\.jpg/i)?.[1]
+  const ytId = ytIdFromThumb || (videoUrl ? extractYouTubeId(videoUrl) : null)
+
+  if (ytId && (!trimmed || ytIdFromThumb)) {
+    return `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`
+  }
+
+  return trimmed
+}
+
+/**
+ * Handles YouTube thumbnail fallback when maxresdefault.jpg is unavailable
+ * (YouTube returns either 404 or a 120x90 grey placeholder).
+ */
+export function handleYouTubeThumbnailFallback(img: HTMLImageElement) {
+  const src = img.currentSrc || img.src || ''
+  if (src.includes('/maxresdefault.jpg')) {
+    img.src = src.replace('/maxresdefault.jpg', '/sddefault.jpg')
+  } else if (src.includes('/sddefault.jpg')) {
+    img.src = src.replace('/sddefault.jpg', '/hqdefault.jpg')
+  }
 }
 
 export function getYouTubeEmbedUrl(videoId: string, autoplay = true): string {

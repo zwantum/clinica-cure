@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
         targetRoute = '/admin/appointments'
       } else if (hasPermission(roleSlug, 'doctors', 'view', perms)) {
         targetRoute = '/admin/doctors'
-      } else if (hasPermission(roleSlug, 'blood-bank', 'view', perms)) {
+      } else if (siteConfig.features.bloodBank && hasPermission(roleSlug, 'blood-bank', 'view', perms)) {
         targetRoute = '/admin/blood-bank'
       } else if (hasPermission(roleSlug, 'enquiries', 'view', perms)) {
         targetRoute = '/admin/enquiries'

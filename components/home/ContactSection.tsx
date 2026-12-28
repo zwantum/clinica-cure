@@ -99,7 +99,7 @@ export default function ContactSection() {
                     Reception: <a href={`tel:${siteConfig.phoneRaw}`} className="hover:underline">{siteConfig.phone}</a>
                   </p>
                   <p className="text-[14px] sm:text-sm text-red-600 font-semibold mt-0.5">
-                    Emergency: 24x7 Available
+                    Emergency: <a href={`tel:${siteConfig.emergencyPhoneRaw}`} className="hover:underline">{siteConfig.emergencyPhone}</a>
                   </p>
                 </div>
               </div>

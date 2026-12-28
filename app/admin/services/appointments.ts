@@ -71,6 +71,16 @@ export function getCachedAppointments(): AppointmentRecord[] | null {
   return null
 }
 
+function deriveStableBookingRef(id: string, createdAt?: string): string {
+  let hash = 0
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0
+  }
+  const num = 1000 + (hash % 9000)
+  const year = createdAt ? new Date(createdAt).getFullYear() || new Date().getFullYear() : new Date().getFullYear()
+  return `CC-${year}-${num}`
+}
+
 export async function fetchAppointments(): Promise<AppointmentRecord[]> {
   const mergedMap = new Map<string, AppointmentRecord>()
 
@@ -98,26 +108,41 @@ export async function fetchAppointments(): Promise<AppointmentRecord[]> {
       const rawList = Array.isArray(data) ? data : data.appointments || data.data || []
       if (Array.isArray(rawList) && rawList.length > 0) {
         rawList.forEach((d: any) => {
-          const id = d.id || `apt-${Math.random().toString(36).substr(2, 6)}`
+          const id = d.id || `apt-${d.phone || '0'}-${d.appointment_date || '0'}-${d.appointment_time || '0'}`
+          const existing = mergedMap.get(id)
+          const notes = typeof d.admin_notes === 'string' ? d.admin_notes : ''
+          const refMatch = notes.match(/Ref:\s*([A-Z0-9-]+)/i)
+          const docMatch = notes.match(/Doctor:\s*([^|]+)/i)
+
+          const stableRef =
+            d.booking_reference ||
+            d.token_id ||
+            (refMatch ? refMatch[1].trim() : '') ||
+            existing?.booking_reference ||
+            deriveStableBookingRef(id, d.created_at)
+
+          const stableDoctor =
+            d.doctor_name ||
+            (docMatch ? docMatch[1].trim() : '') ||
+            existing?.doctor_name ||
+            'Attending Consultant'
+
           mergedMap.set(id, {
             id,
-            booking_reference:
-              d.booking_reference ||
-              d.token_id ||
-              `CC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+            booking_reference: stableRef,
             patient_name: d.patient_name || 'Patient',
             phone: d.phone || '',
             email: d.email || '',
             gender: d.gender || 'Not specified',
             age: d.age || 35,
-            department_name: d.department_name || 'General OPD',
-            doctor_name: d.doctor_name || 'Attending Consultant',
-            doctor_slug: d.doctor_slug || '',
+            department_name: d.department_name || existing?.department_name || 'General OPD',
+            doctor_name: stableDoctor,
+            doctor_slug: d.doctor_slug || existing?.doctor_slug || '',
             appointment_date: d.appointment_date || new Date().toISOString().split('T')[0],
             appointment_time: d.appointment_time || '10:00 AM',
             reason: d.reason || '',
             status: d.status || 'pending',
-            admin_notes: d.admin_notes || '',
+            admin_notes: notes,
             created_at: d.created_at || new Date().toISOString(),
           })
         })

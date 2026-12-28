@@ -28,10 +28,10 @@ export default function PrivacyPolicyPage() {
             </h1>
           </div>
           <p className="text-xs text-slate-500 mb-8">
-            Last Updated: March 2026 • Clinica Cure Hospital, Bariatu, Ranchi
+            Last Updated: December 2026 • {siteConfig.name}, Bariatu, Ranchi
           </p>
 
-          <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="space-y-6 text-base text-slate-600 leading-relaxed">
             <section>
               <h2 className="font-display font-semibold text-slate-900 text-base sm:text-lg mb-2">
                 1. Commitment to Patient Privacy
@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
                 2. Information We Collect
               </h2>
               <p>
-                We may collect personal identification details (name, contact number, email, address), demographic data, and clinical history necessary for scheduling consultations, processing lab investigations, diagnostic reporting, and maintaining official medical records.
+                We may collect personal identification details (such as name, phone number, email address, and residential address), appointment preferences, enquiry details, career application details (when applying for a role), and relevant clinical information needed to coordinate consultations and maintain medical records.
               </p>
             </section>
 
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
                 3. Use of Health Information
               </h2>
               <p>
-                All patient health records are strictly used for providing medical care, coordinating specialist consultations, emergency clinical interventions, and billing/TPA cashless insurance claim settlements as authorized by you or your legal representative.
+                All patient health records and enquiry details are strictly used for providing medical care, coordinating specialist consultations, emergency clinical interventions, and hospital billing or administrative support as authorized by you or your legal representative.
               </p>
             </section>
 

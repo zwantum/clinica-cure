@@ -31,7 +31,7 @@ import BlogCard from '@/components/blog/BlogCard'
 import DynamicBlogArticleView from '@/components/blog/DynamicBlogArticleView'
 
 export const dynamicParams = true
-export const revalidate = 0
+export const revalidate = 60
 
 export async function generateStaticParams() {
   const staticSlugs = BLOG_POSTS.map((post) => ({

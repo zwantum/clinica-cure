@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { CalendarCheck, Clock, ShieldCheck, UserCheck, PhoneCall } from 'lucide-react'
+import { CalendarCheck, Clock, ShieldCheck, UserCheck } from 'lucide-react'
 
 export default function AppointmentHeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-8 sm:py-6 md:py-7 lg:py-14">
+    <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-8 sm:py-9 md:py-10 lg:py-14">
       {/* Background Graphic / Hospital Ambient Image */}
       <div className="absolute right-0 top-0 bottom-0 w-full md:w-[48%] lg:w-[50%] xl:w-[52%] pointer-events-none select-none z-0">
         <div className="relative w-full h-full">
@@ -21,17 +21,12 @@ export default function AppointmentHeroSection() {
       <div className="max-w-[1400px] mx-auto px-4 md:px-5 lg:px-8 relative z-10">
         <div className="max-w-2xl lg:max-w-3xl">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs text-slate-500 mb-2.5">
+          <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
             <Link href="/" className="hover:text-[#0E746D] transition-colors">
               Home
             </Link>
             <span>/</span>
             <span className="text-slate-700 font-medium">Book Appointment</span>
-          </div>
-
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2  py-1  text-[#0E746D] text-xs font-bold tracking-wide uppercase mb-1">
-            OUTPATIENT CONSULTATION &amp; PRIORITY OPD
           </div>
 
           {/* Heading */}
@@ -41,8 +36,8 @@ export default function AppointmentHeroSection() {
           </h1>
 
           {/* Description */}
-          <p className="mt-2.5 text-[14px] sm:text-sm md:text-[15px] text-slate-600 leading-relaxed max-w-xl">
-            Book guaranteed consultation slots with Ranchi&apos;s senior medical faculty across 20+ specialized clinical departments. Real-time digital token confirmation with no advance payment required.
+          <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-xl">
+            Schedule your OPD consultation with our specialists at Clinica Cure Hospital, Bariatu, Ranchi. Choose your preferred doctor, available day, and time slot.
           </p>
 
           {/* Open unboxed highlights with separators */}
@@ -54,7 +49,7 @@ export default function AppointmentHeroSection() {
             <span className="text-slate-300 hidden sm:inline" aria-hidden="true">•</span>
             <div className="flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-[#0E746D] shrink-0" />
-              <span className="font-semibold text-slate-800">34+ Specialists</span>
+              <span className="font-semibold text-slate-800">Specialist Doctors</span>
             </div>
             <span className="text-slate-300 hidden sm:inline" aria-hidden="true">•</span>
             <div className="flex items-center gap-2">
@@ -64,7 +59,7 @@ export default function AppointmentHeroSection() {
             <span className="text-slate-300 hidden sm:inline" aria-hidden="true">•</span>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#0E746D] shrink-0" />
-              <span className="font-semibold text-slate-800">Zero Wait Priority</span>
+              <span className="font-semibold text-slate-800">OPD: 9 AM – 8 PM</span>
             </div>
           </div>
         </div>

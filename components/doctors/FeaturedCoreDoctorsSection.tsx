@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Scan,
 } from 'lucide-react'
 import { WEEK_DAYS, resolveDoctorDaySchedules } from './DoctorCard'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 
 export interface FeaturedDoctor {
   name: string
@@ -65,34 +66,28 @@ export const FEATURED_CORE_DOCTORS: FeaturedDoctor[] = [
   },
 ]
 
-function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
+function FeaturedCoreDoctorCard({ doc, liveMatch }: { doc: FeaturedDoctor; liveMatch?: any }) {
   const Icon = doc.icon
-  const [docData, setDocData] = useState<any>(doc)
+  const docData = liveMatch ? { ...doc, ...liveMatch } : doc
 
-  // Hydrate full doctor data if customized in admin roster
-  useEffect(() => {
-    const hydrate = () => {
-      if (typeof window !== 'undefined') {
-        try {
-          const cached = localStorage.getItem('clinicacure_admin_doctors')
-          if (cached) {
-            const list = JSON.parse(cached)
-            const match = list.find((d: any) => d.slug === doc.slug)
-            if (match) {
-              setDocData((prev: any) => ({ ...prev, ...match }))
-            }
-          }
-        } catch { }
-      }
-    }
-    hydrate()
-    window.addEventListener('storage', hydrate)
-    window.addEventListener('clinicacure_doctors_updated', hydrate)
-    return () => {
-      window.removeEventListener('storage', hydrate)
-      window.removeEventListener('clinicacure_doctors_updated', hydrate)
-    }
-  }, [doc.slug])
+  const displayName = docData.name || doc.name
+  const displayDept = docData.department_name || doc.departmentName
+  const displayDesignation = docData.designation || doc.designation
+  const displayImage =
+    docData.profile_image ||
+    doc.image ||
+    (docData.gender === 'Female'
+      ? '/images/doctors/doctor-female.svg'
+      : '/images/doctors/doctor-male.svg')
+  const displayQualifications = Array.isArray(docData.qualifications)
+    ? docData.qualifications.join(', ')
+    : docData.qualifications || doc.qualifications
+  const displayHighlights: string[] =
+    Array.isArray(docData.expertise) && docData.expertise.length > 0
+      ? docData.expertise.slice(0, 3).map((e: any) => (typeof e === 'string' ? e : e.title)).filter(Boolean)
+      : Array.isArray(docData.specializations) && docData.specializations.length > 0
+        ? docData.specializations.slice(0, 3)
+        : doc.highlights
 
   const daySchedules = useMemo(
     () => resolveDoctorDaySchedules(docData.schedule_sessions || doc.schedule_sessions),
@@ -110,11 +105,14 @@ function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
       {/* Doctor Portrait Visual */}
       <div className="w-full sm:w-48 md:w-52 aspect-[4/4.2] sm:aspect-[4/4.8] rounded-2xl overflow-hidden bg-[#F4FAF8] border border-[#E2ECE9] relative shrink-0 shadow-2xs">
         <img
-          src={doc.image}
-          alt={doc.name}
+          src={displayImage}
+          alt={displayName}
           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
           onError={(e) => {
-            e.currentTarget.src = '/images/doctors/doctor-male.svg'
+            e.currentTarget.src =
+              docData.gender === 'Female'
+                ? '/images/doctors/doctor-female.svg'
+                : '/images/doctors/doctor-male.svg'
           }}
         />
       </div>
@@ -125,17 +123,17 @@ function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
           {/* Department Tag */}
           <div className="flex items-center gap-1.5 text-xs font-bold text-[#0E746D] uppercase tracking-wider mb-1">
             <Icon className="w-3.5 h-3.5" />
-            <span>{doc.departmentName}</span>
+            <span>{displayDept}</span>
           </div>
 
           {/* Name */}
           <h3 className="font-display font-bold text-slate-900 text-lg sm:text-xl group-hover:text-[#0E746D] transition-colors leading-snug">
-            {doc.name}
+            {displayName}
           </h3>
 
           {/* Designation */}
           <p className="text-xs font-semibold text-slate-700 mt-0.5">
-            {doc.designation}
+            {displayDesignation}
           </p>
 
           {/* OPD Schedule - Clean tight day picker (Above Qualifications) */}
@@ -202,7 +200,7 @@ function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
           {/* Qualifications (Below OPD Timings) */}
           <p className="text-[11px] text-slate-500 mt-2 font-medium">
             <span className="font-semibold text-slate-700">Qualifications: </span>
-            {doc.qualifications}
+            {displayQualifications}
           </p>
 
           {/* Divider */}
@@ -210,7 +208,7 @@ function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
 
           {/* Highlights */}
           <div className="space-y-1.5 mb-4">
-            {doc.highlights.map((item, idx) => (
+            {displayHighlights.map((item, idx) => (
               <div
                 key={idx}
                 className="flex items-start gap-2 text-[11.5px] sm:text-xs text-slate-600 leading-snug"
@@ -246,6 +244,14 @@ function FeaturedCoreDoctorCard({ doc }: { doc: FeaturedDoctor }) {
 }
 
 export default function FeaturedCoreDoctorsSection() {
+  const liveDoctors = useLiveDoctors()
+
+  const visibleFeatured = FEATURED_CORE_DOCTORS.filter((doc) =>
+    liveDoctors.some((live) => live.slug === doc.slug)
+  )
+
+  if (visibleFeatured.length === 0) return null
+
   return (
     <section className="bg-gradient-to-b from-[#F0F8FC] to-white border-b border-[#DDEAE7] py-8 sm:py-10 md:py-12">
       <div className="max-w-[1400px] mx-auto px-4 md:px-8">
@@ -254,15 +260,19 @@ export default function FeaturedCoreDoctorsSection() {
           <h2 className="font-display font-bold text-slate-900 text-2xl sm:text-3xl leading-tight">
             Our Core Doctors
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-slate-600 text-base mt-1.5 max-w-2xl leading-relaxed">
             Meet our primary core doctors leading advanced diagnostic radiology and specialized laparoscopic surgical care at Clinica Cure Hospital.
           </p>
         </div>
 
         {/* 2 Featured Spotlight Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7">
-          {FEATURED_CORE_DOCTORS.map((doc) => (
-            <FeaturedCoreDoctorCard key={doc.slug} doc={doc} />
+          {visibleFeatured.map((doc) => (
+            <FeaturedCoreDoctorCard
+              key={doc.slug}
+              doc={doc}
+              liveMatch={liveDoctors.find((live) => live.slug === doc.slug)}
+            />
           ))}
         </div>
       </div>

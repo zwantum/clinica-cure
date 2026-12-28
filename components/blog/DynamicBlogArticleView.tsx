@@ -294,7 +294,7 @@ export default function DynamicBlogArticleView({
                 </h4>
                 <p className="text-xs text-slate-600 mb-3 flex items-start gap-1.5 leading-relaxed">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                  <span>Booty More, Bariatu Road, Ranchi, Jharkhand 834009</span>
+                  <span>{siteConfig.address}</span>
                 </p>
                 <div className="p-3 bg-[#F8FAF9] rounded-xl text-[11px] text-slate-600 space-y-1 mb-3.5 border border-slate-100">
                   <div className="flex justify-between">

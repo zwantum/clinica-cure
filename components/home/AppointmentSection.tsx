@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { departments } from '@/config/navigation'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import {
   getDoctorSchedule,
+  getSlotsForDate,
   isDoctorAvailableOnDate,
   getNextAvailableDate,
   getUpcomingDaysForDoctor,
@@ -40,6 +41,7 @@ const QUICK_REASONS = [
 ]
 
 export default function AppointmentSection() {
+  const liveDoctors = useLiveDoctors()
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState({
     name: '',
@@ -58,40 +60,70 @@ export default function AppointmentSection() {
   // Filter doctors by selected department
   const selectedDeptObj = departments.find((d) => d.name === formData.department)
   const availableDoctors = useMemo(() => {
-    if (!selectedDeptObj) return SEED_DOCTORS
+    if (!selectedDeptObj) return liveDoctors
     const allSlugs = [selectedDeptObj.slug, ...(selectedDeptObj.aliases || [])]
-    return SEED_DOCTORS.filter((doc) => doc.departments.some((d) => allSlugs.includes(d)))
-  }, [selectedDeptObj])
+    return liveDoctors.filter((doc) => doc.departments.some((d) => allSlugs.includes(d)))
+  }, [selectedDeptObj, liveDoctors])
 
   // Selected doctor object and schedule
   const selectedDoctorObj = useMemo(() => {
-    return SEED_DOCTORS.find((d) => d.name === formData.doctor)
-  }, [formData.doctor])
+    return liveDoctors.find((d) => d.name === formData.doctor)
+  }, [formData.doctor, liveDoctors])
 
   const doctorSchedule = useMemo(() => {
-    return getDoctorSchedule(selectedDoctorObj?.slug || formData.doctor)
+    return getDoctorSchedule(
+      selectedDoctorObj?.slug || formData.doctor,
+      selectedDoctorObj?.schedule_sessions,
+      selectedDoctorObj?.is_on_leave
+    )
   }, [selectedDoctorObj, formData.doctor])
 
+  const activeDateSlots = useMemo(() => {
+    return getSlotsForDate(doctorSchedule, formData.date)
+  }, [doctorSchedule, formData.date])
+
   const upcomingDays = useMemo(() => {
-    return getUpcomingDaysForDoctor(selectedDoctorObj?.slug || formData.doctor, 14)
-  }, [selectedDoctorObj, formData.doctor])
+    return getUpcomingDaysForDoctor(selectedDoctorObj?.slug || formData.doctor, 14, doctorSchedule)
+  }, [selectedDoctorObj, formData.doctor, doctorSchedule])
 
   // ONLY the selected doctor's scheduled days are shown
   const scheduledDays = useMemo(() => {
     return upcomingDays.filter((d) => d.isAvailable)
   }, [upcomingDays])
 
+  // Keep selected date & slot valid when live schedule updates
+  useEffect(() => {
+    if (!formData.doctor) return
+    const validDate = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date, doctorSchedule)
+      ? formData.date
+      : getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor, new Date(), doctorSchedule)
+    const dateSlots = getSlotsForDate(doctorSchedule, validDate)
+    const allSlots = [...dateSlots.morning, ...dateSlots.evening]
+    const validTime = allSlots.includes(formData.time) ? formData.time : (allSlots[0] || '')
+
+    if (validDate !== formData.date || validTime !== formData.time) {
+      setFormData((prev) => ({
+        ...prev,
+        date: validDate,
+        time: validTime,
+      }))
+    }
+  }, [formData.doctor, formData.date, formData.time, selectedDoctorObj, doctorSchedule])
+
   // Doctor selection handler
   const handleDoctorChange = (doctorName: string) => {
-    const doc = SEED_DOCTORS.find((d) => d.name === doctorName)
-    const nextDate = doc ? getNextAvailableDate(doc.slug) : getNextAvailableDate()
-    const sched = getDoctorSchedule(doc?.slug)
-    const firstSlot = sched.slots.morning[0] || '10:00 AM'
+    const doc = liveDoctors.find((d) => d.name === doctorName)
+    const sched = getDoctorSchedule(doc?.slug || doctorName, doc?.schedule_sessions, doc?.is_on_leave)
+    const validDate = isDoctorAvailableOnDate(doc?.slug || doctorName, formData.date, sched)
+      ? formData.date
+      : getNextAvailableDate(doc?.slug || doctorName, new Date(), sched)
+    const dateSlots = getSlotsForDate(sched, validDate)
+    const firstSlot = dateSlots.morning[0] || dateSlots.evening[0] || ''
 
     setFormData((prev) => ({
       ...prev,
       doctor: doctorName,
-      date: isDoctorAvailableOnDate(doc?.slug, prev.date) ? prev.date : nextDate,
+      date: validDate,
       time: firstSlot,
     }))
     setMsg('')
@@ -99,13 +131,19 @@ export default function AppointmentSection() {
 
   // Date selection handler with schedule validation
   const handleDateSelect = (selectedDateStr: string) => {
-    const isAvail = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, selectedDateStr)
+    const isAvail = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, selectedDateStr, doctorSchedule)
     if (!isAvail && formData.doctor) {
       setMsg(`Dr. ${formData.doctor} is not scheduled on this day. Available days: ${doctorSchedule.daysLabel}.`)
       return
     }
     setMsg('')
-    setFormData((prev) => ({ ...prev, date: selectedDateStr }))
+    const dateSlots = getSlotsForDate(doctorSchedule, selectedDateStr)
+    const allSlots = [...dateSlots.morning, ...dateSlots.evening]
+    setFormData((prev) => ({
+      ...prev,
+      date: selectedDateStr,
+      time: allSlots.includes(prev.time) ? prev.time : (allSlots[0] || ''),
+    }))
   }
 
   // Step 1 -> Step 2 validation
@@ -134,9 +172,10 @@ export default function AppointmentSection() {
       return
     }
     // Set default date & slot if not set
-    if (!formData.date || !isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date)) {
-      const nextDate = getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor)
-      const firstSlot = doctorSchedule.slots.morning[0] || '10:00 AM'
+    if (!formData.date || !isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date, doctorSchedule)) {
+      const nextDate = getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor, new Date(), doctorSchedule)
+      const dateSlots = getSlotsForDate(doctorSchedule, nextDate)
+      const firstSlot = dateSlots.morning[0] || dateSlots.evening[0] || ''
       setFormData((prev) => ({
         ...prev,
         date: nextDate,
@@ -221,7 +260,7 @@ export default function AppointmentSection() {
               <h2 className="text-[20px] sm:text-[26px] md:text-[30px] lg:text-[26px] font-display font-semibold text-[#1E293B] leading-snug mb-2">
                 Your Appointment, <span className="text-[#0E746D]">Made Simple</span>
               </h2>
-              <p className="text-[#64748B] text-[14px] sm:text-[13px] leading-relaxed mb-6 sm:mb-7">
+              <p className="text-[#64748B] text-base leading-relaxed mb-6 sm:mb-7">
                 Book your consultation in just a few easy steps. Enter your details, choose your doctor, view their real-time scheduled days, and pick a time slot.
               </p>
 
@@ -240,7 +279,7 @@ export default function AppointmentSection() {
                       <span className="font-display font-bold text-xs sm:text-sm text-[#0E746D]">01</span>
                       <h3 className="font-display font-bold text-xs sm:text-[14px] text-[#1E293B]">Patient Details</h3>
                     </div>
-                    <p className="text-[14px] sm:text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                    <p className="text-sm text-[#64748B] mt-0.5 leading-relaxed">
                       Enter full name, phone number, and optional email for appointment coordination.
                     </p>
                   </div>
@@ -257,7 +296,7 @@ export default function AppointmentSection() {
                       <span className="font-display font-bold text-xs sm:text-sm text-[#0E746D]">02</span>
                       <h3 className="font-display font-bold text-xs sm:text-[14px] text-[#1E293B]">Select Your Doctor</h3>
                     </div>
-                    <p className="text-[14px] sm:text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                    <p className="text-sm text-[#64748B] mt-0.5 leading-relaxed">
                       Filter by department and select your preferred consulting specialist.
                     </p>
                   </div>
@@ -274,7 +313,7 @@ export default function AppointmentSection() {
                       <span className="font-display font-bold text-xs sm:text-sm text-[#0E746D]">03</span>
                       <h3 className="font-display font-bold text-xs sm:text-[14px] text-[#1E293B]">Choose Date, Time &amp; Reason</h3>
                     </div>
-                    <p className="text-[14px] sm:text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                    <p className="text-sm text-[#64748B] mt-0.5 leading-relaxed">
                       Only the selected doctor&apos;s scheduled days and available time slots are shown.
                     </p>
                   </div>
@@ -291,7 +330,7 @@ export default function AppointmentSection() {
                       <span className="font-display font-bold text-xs sm:text-sm text-[#0E746D]">04</span>
                       <h3 className="font-display font-bold text-xs sm:text-[14px] text-[#1E293B]">Instant Token Confirmation</h3>
                     </div>
-                    <p className="text-[14px] sm:text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                    <p className="text-sm text-[#64748B] mt-0.5 leading-relaxed">
                       Instant appointment token generated with SMS/WhatsApp confirmation.
                     </p>
                   </div>
@@ -615,7 +654,7 @@ export default function AppointmentSection() {
                       Available Time Slots * <span className="text-white/70 font-normal">({formData.time || 'Select slot'})</span>
                     </label>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-24 overflow-y-auto pr-1">
-                      {doctorSchedule.slots.morning.concat(doctorSchedule.slots.evening).map((slot) => {
+                      {activeDateSlots.morning.concat(activeDateSlots.evening).map((slot) => {
                         const isSelected = formData.time === slot
                         return (
                           <button

@@ -1,7 +1,7 @@
 // Seed data constants — matches HTML reference exactly
 export const HOMEPAGE_STATS = [
   {
-    value: '50,000',
+    value: '12,000',
     suffix: '+',
     label: 'Happy Patients Treated',
     description: 'Trusted by thousands of patients and families for compassionate medical care.',
@@ -9,17 +9,17 @@ export const HOMEPAGE_STATS = [
   {
     value: '25',
     suffix: '+',
-    label: 'Medical Specialities',
+    label: 'Medical Specialists',
     description: 'Comprehensive care across a wide range of specialised departments.',
   },
   {
-    value: '7,500',
+    value: '6,000',
     suffix: '+',
     label: 'Total Successful Surgeries',
     description: 'Experienced teams delivering advanced medical and surgical care.',
   },
   {
-    value: '8',
+    value: '5',
     suffix: '+',
     label: 'Years of Care',
     description: 'Serving Ranchi and surrounding communities with dedicated care.',
@@ -997,8 +997,8 @@ export const SEED_DOCTORS = [
 ]
 
 export const CORE_PARTNER_SLUGS = [
-  'dr-syed-altamash',
   'dr-aftab-alam',
-  'dr-vivek-goswami',
-  'dr-mujtaba-ahmad',
+  'dr-syed-altamash',
+  'dr-abid-raza',
+  'dr-soofia-firdaus',
 ]

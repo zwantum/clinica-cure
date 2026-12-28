@@ -100,11 +100,6 @@ export default function CorePartnersPage() {
               <span className="text-slate-700 font-medium">Core Partners</span>
             </div>
 
-            {/* Category Tagline */}
-            <span className="text-xs sm:text-sm font-bold text-[#0E746D] uppercase tracking-wider block mb-2 sm:mb-2.5">
-              OUR CORE PARTNERS
-            </span>
-
             {/* Heading */}
             <h1 className="font-display font-semibold text-slate-900 text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.15] tracking-tight">
               Meet Our <br className="hidden sm:inline" />
@@ -113,7 +108,7 @@ export default function CorePartnersPage() {
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-[14px] sm:text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-              Our core partners are experienced and dedicated doctors who work together to provide the best possible care for our patients. Their expertise, collaboration and patient-centric approach are the foundation of Clinica Cure.
+              Our core partners are dedicated specialists who collaborate across clinical departments to deliver compassionate, coordinated care at Clinica Cure Hospital, Bariatu, Ranchi.
             </p>
 
             {/* Key highlights / quick trust stats */}
@@ -228,7 +223,7 @@ export default function CorePartnersPage() {
                     <Users className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    50,000+
+                    12,000+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Happy Patients
@@ -244,7 +239,7 @@ export default function CorePartnersPage() {
                     25+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
-                    Medical Specialities
+                    Medical Specialists
                   </span>
                 </div>
 
@@ -254,7 +249,7 @@ export default function CorePartnersPage() {
                     <Activity className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    7,500+
+                    6,000+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Successful Surgeries
@@ -267,7 +262,7 @@ export default function CorePartnersPage() {
                     <Award className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    8+
+                    5+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Years of Care

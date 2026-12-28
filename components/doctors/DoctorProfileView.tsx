@@ -53,31 +53,62 @@ export function DoctorProfileView({
 }: DoctorProfileViewProps) {
   const [doctor, setDoctor] = useState<DoctorRecord>(initialDoctor)
   const [doctorRoster, setDoctorRoster] = useState<any[]>(allDoctors)
+  const [resolvedLookup, setResolvedLookup] = useState<boolean>(!initialDoctor?._needsClientLookup)
 
-  // Hydrate client-side from admin local storage if customized
+  // Hydrate client-side from admin local storage & /api/doctors
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const cached = localStorage.getItem('clinicacure_admin_doctors')
-      if (cached) {
-        try {
-          const list: DoctorRecord[] = JSON.parse(cached)
-          if (Array.isArray(list) && list.length > 0) {
-            const map = new Map<string, any>()
-            allDoctors.forEach((d) => map.set(d.slug, d))
-            list.forEach((d) => map.set(d.slug, d))
-            setDoctorRoster(Array.from(map.values()))
+    let mounted = true
+    const hydrate = async () => {
+      let foundMatch: any = null
 
-            const found = list.find(
-              (d) => d.slug === initialDoctor.slug || d.id === initialDoctor.id
-            )
-            if (found) {
-              setDoctor(found)
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('clinicacure_admin_doctors')
+        if (cached) {
+          try {
+            const list: DoctorRecord[] = JSON.parse(cached)
+            if (Array.isArray(list) && list.length > 0) {
+              const map = new Map<string, any>()
+              allDoctors.forEach((d) => map.set(d.slug, d))
+              list.forEach((d) => map.set(d.slug, d))
+              if (mounted) setDoctorRoster(Array.from(map.values()))
+
+              foundMatch = list.find(
+                (d) => d.slug === initialDoctor.slug || d.id === initialDoctor.id
+              )
+              if (mounted && foundMatch) {
+                setDoctor(foundMatch)
+              }
+            }
+          } catch {}
+        }
+      }
+
+      if (!foundMatch && initialDoctor?._needsClientLookup) {
+        try {
+          const res = await fetch('/api/doctors', { cache: 'no-store' })
+          if (res.ok) {
+            const json = await res.json()
+            if (Array.isArray(json?.data)) {
+              const apiMatch = json.data.find((d: any) => d.slug === initialDoctor.slug)
+              if (mounted && apiMatch) {
+                foundMatch = apiMatch
+                setDoctor(apiMatch)
+              }
             }
           }
         } catch {}
       }
+
+      if (mounted) setResolvedLookup(true)
     }
-  }, [initialDoctor.slug, initialDoctor.id, allDoctors])
+
+    hydrate()
+    window.addEventListener('clinicacure_doctor_updated', hydrate)
+    return () => {
+      mounted = false
+      window.removeEventListener('clinicacure_doctor_updated', hydrate)
+    }
+  }, [initialDoctor.slug, initialDoctor.id, initialDoctor?._needsClientLookup, allDoctors])
 
   // Clean qualifications for meta line
   const cleanQualifications = (doctor.qualifications || []).filter(
@@ -193,6 +224,31 @@ export function DoctorProfileView({
       ? doctor.faqs.map((f) => ({ question: f.question, answer: f.answer }))
       : undefined
 
+  if (doctor.is_active === false || doctor.is_trashed === true || (resolvedLookup && (doctor as any)._needsClientLookup)) {
+    return (
+      <div className="min-h-[60vh] bg-[#F6FBFA] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full bg-white border border-[#DDEAE7] rounded-3xl p-8 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center mx-auto mb-4">
+            <Stethoscope className="w-6 h-6" />
+          </div>
+          <h1 className="font-display font-bold text-slate-900 text-xl">
+            Doctor Profile Unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            This specialist profile is currently not published. Please browse our active medical specialists to book a consultation.
+          </p>
+          <Link
+            href="/doctors"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E746D] hover:bg-[#0B5C56] text-white text-sm font-semibold transition-colors"
+          >
+            <span>Browse Active Doctors</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="relative bg-white min-h-screen text-slate-800 overflow-x-hidden">
       {/* ── Top Hero Pattern Background Band ── */}
@@ -300,7 +356,32 @@ export function DoctorProfileView({
                   ).map((badge, idx) => {
                     const icons = [Clock, ScanLine, Award, Heart]
                     const IconComp = icons[idx % icons.length]
-                    return (
+                    if (doctor.is_active === false || doctor.is_trashed === true || (resolvedLookup && (doctor as any)._needsClientLookup)) {
+    return (
+      <div className="min-h-[60vh] bg-[#F6FBFA] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full bg-white border border-[#DDEAE7] rounded-3xl p-8 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center mx-auto mb-4">
+            <Stethoscope className="w-6 h-6" />
+          </div>
+          <h1 className="font-display font-bold text-slate-900 text-xl">
+            Doctor Profile Unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            This specialist profile is currently not published. Please browse our active medical specialists to book a consultation.
+          </p>
+          <Link
+            href="/doctors"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E746D] hover:bg-[#0B5C56] text-white text-sm font-semibold transition-colors"
+          >
+            <span>Browse Active Doctors</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  return (
                       <div key={idx} className="flex flex-col items-center text-center p-2">
                         <div className="w-9 h-9 rounded-full bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center mb-1.5">
                           <IconComp className="w-4 h-4" />
@@ -444,7 +525,32 @@ export function DoctorProfileView({
                     <tbody className="divide-y divide-slate-100 text-slate-700">
                       {scheduleSessions.map((row, idx) => {
                         const isAvailable = row.status === 'Available' || row.status === 'On-Duty'
-                        return (
+                        if (doctor.is_active === false || doctor.is_trashed === true || (resolvedLookup && (doctor as any)._needsClientLookup)) {
+    return (
+      <div className="min-h-[60vh] bg-[#F6FBFA] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full bg-white border border-[#DDEAE7] rounded-3xl p-8 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center mx-auto mb-4">
+            <Stethoscope className="w-6 h-6" />
+          </div>
+          <h1 className="font-display font-bold text-slate-900 text-xl">
+            Doctor Profile Unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            This specialist profile is currently not published. Please browse our active medical specialists to book a consultation.
+          </p>
+          <Link
+            href="/doctors"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E746D] hover:bg-[#0B5C56] text-white text-sm font-semibold transition-colors"
+          >
+            <span>Browse Active Doctors</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  return (
                           <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
                             <td className="py-3.5 px-4 sm:px-6 font-semibold text-slate-900">
                               {row.day}

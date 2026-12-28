@@ -256,7 +256,7 @@ export async function sendAppointmentNotificationEmail(
       </div>
     </div>
     <div class="footer">
-      Clinica Cure Hospital &bull; Bariatu Road, Near RIMS, Ranchi, Jharkhand 834009 &bull; +91 92633 97076 &bull; care@clinicacure.in
+      Clinica Cure Hospital &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; +91 92633 97076 | Emergency: +91 90316 13281 &bull; clinicacure2022@gmail.com
     </div>
   </div>
 </body>
@@ -347,7 +347,7 @@ export async function sendEnquiryNotificationEmail(
       </div>
     </div>
     <div class="footer">
-      Clinica Cure Hospital &bull; Bariatu Road, Near RIMS, Ranchi, Jharkhand 834009 &bull; +91 92633 97076 &bull; care@clinicacure.in
+      Clinica Cure Hospital &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; +91 92633 97076 | Emergency: +91 90316 13281 &bull; clinicacure2022@gmail.com
     </div>
   </div>
 </body>
@@ -454,7 +454,7 @@ export async function sendBloodRequestNotificationEmail(
       </div>
     </div>
     <div class="footer">
-      Clinica Cure Hospital Blood Bank &bull; Bariatu Road, Near RIMS, Ranchi, Jharkhand 834009 &bull; 24x7 Helpline: +91 92633 97076
+      Clinica Cure Hospital Blood Bank &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; 24x7 Helpline: +91 92633 97076 | Emergency: +91 90316 13281
     </div>
   </div>
 </body>
@@ -568,7 +568,7 @@ export async function sendBloodDonorNotificationEmail(
       </div>
     </div>
     <div class="footer">
-      Clinica Cure Hospital Blood Bank &bull; Bariatu Road, Near RIMS, Ranchi, Jharkhand 834009 &bull; +91 92633 97076 &bull; care@clinicacure.in
+      Clinica Cure Hospital Blood Bank &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; +91 92633 97076 | Emergency: +91 90316 13281 &bull; clinicacure2022@gmail.com
     </div>
   </div>
 </body>
@@ -580,5 +580,139 @@ export async function sendBloodDonorNotificationEmail(
     html: htmlContent,
     tag: 'Blood Donor Registration',
     logSummary: `ID: ${payload.reference_no} | Donor: ${payload.donor_name} | Group: ${payload.blood_group} | Phone: ${payload.phone} | Locality: ${payload.locality || 'Ranchi'}`,
+  })
+}
+
+export interface CareerApplicationEmailPayload {
+  reference_no: string
+  job_title: string
+  department: string
+  applicant_name: string
+  phone: string
+  email: string
+  qualification: string
+  experience_years: string
+  current_organization?: string | null
+  resume_url?: string | null
+  cover_note?: string | null
+  created_at: string
+}
+
+export async function sendCareerApplicationNotificationEmail(
+  payload: CareerApplicationEmailPayload
+) {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://clinicacure.in'
+  const adminDashboardUrl = `${siteUrl}/admin/careers`
+  const emailSubject = `[New Career Application] ${payload.applicant_name} — ${payload.job_title} (${payload.reference_no})`
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #172033; line-height: 1.5; background-color: #f7f8fa; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5eaf0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .header { background: #172033; padding: 20px 24px; color: #ffffff; }
+    .badge { display: inline-block; background: #26B09A; color: #ffffff; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .title { font-size: 18px; font-weight: 700; margin: 0; }
+    .body { padding: 24px; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .table td { padding: 10px 8px; border-bottom: 1px solid #f0f4f8; font-size: 13px; vertical-align: top; }
+    .label { color: #5f6b7a; font-weight: 600; width: 35%; }
+    .val { color: #172033; font-weight: 700; }
+    .action-box { margin-top: 24px; padding: 16px; background: #eef9f7; border: 1px solid #bde6de; border-radius: 8px; text-align: center; }
+    .btn { display: inline-block; background: #0E746D; color: #ffffff; font-weight: 700; font-size: 13px; text-decoration: none; padding: 10px 20px; border-radius: 8px; }
+    .footer { background: #f8faf9; padding: 14px 24px; text-align: center; font-size: 11px; color: #5f6b7a; border-top: 1px solid #e5eaf0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Careers &amp; HR Recruitment</span>
+      <h1 class="title">New Candidate Application Received</h1>
+    </div>
+    <div class="body">
+      <p style="margin-top: 0; font-size: 14px; color: #334155;">
+        A candidate has applied via the <strong>Clinica Cure Hospital Careers Portal</strong>. Review the profile below:
+      </p>
+
+      <table class="table">
+        <tr>
+          <td class="label">Application ID:</td>
+          <td class="val" style="color: #0e746d;">${payload.reference_no}</td>
+        </tr>
+        <tr>
+          <td class="label">Applied Position:</td>
+          <td class="val">${payload.job_title} (${payload.department})</td>
+        </tr>
+        <tr>
+          <td class="label">Candidate Name:</td>
+          <td class="val">${payload.applicant_name}</td>
+        </tr>
+        <tr>
+          <td class="label">Phone:</td>
+          <td class="val"><a href="tel:${payload.phone}" style="color: #0e746d; text-decoration: none;">${payload.phone}</a></td>
+        </tr>
+        <tr>
+          <td class="label">Email:</td>
+          <td class="val"><a href="mailto:${payload.email}" style="color: #0e746d; text-decoration: none;">${payload.email}</a></td>
+        </tr>
+        <tr>
+          <td class="label">Qualification:</td>
+          <td class="val">${payload.qualification}</td>
+        </tr>
+        <tr>
+          <td class="label">Experience:</td>
+          <td class="val">${payload.experience_years}</td>
+        </tr>
+        ${
+          payload.current_organization
+            ? `<tr>
+          <td class="label">Current Hospital:</td>
+          <td class="val">${payload.current_organization}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          payload.resume_url
+            ? `<tr>
+          <td class="label">Resume / CV:</td>
+          <td class="val">${payload.resume_url}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          payload.cover_note
+            ? `<tr>
+          <td class="label">Cover Note:</td>
+          <td class="val" style="font-weight: 400; color: #475569;">${payload.cover_note}</td>
+        </tr>`
+            : ''
+        }
+      </table>
+
+      <div class="action-box">
+        <p style="margin: 0 0 8px 0; font-size: 13px; color: #172033; font-weight: 600;">
+          Review and update candidate status in the Admin Dashboard:
+        </p>
+        <a href="${adminDashboardUrl}" class="btn" target="_blank">
+          Open Careers &amp; Recruitment Desk &rarr;
+        </a>
+      </div>
+    </div>
+    <div class="footer">
+      Clinica Cure Hospital &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; +91 92633 97076 | Emergency: +91 90316 13281 &bull; clinicacure2022@gmail.com
+    </div>
+  </div>
+</body>
+</html>
+  `
+
+  return dispatchEmail({
+    subject: emailSubject,
+    html: htmlContent,
+    tag: 'Career Application',
+    logSummary: `Ref: ${payload.reference_no} | Candidate: ${payload.applicant_name} | Role: ${payload.job_title} | Phone: ${payload.phone}`,
   })
 }

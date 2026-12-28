@@ -228,7 +228,7 @@ export const DEPARTMENT_DATA: Record<string, DepartmentData> = {
       {
         question: 'What should I do if someone experiences acute chest pain?',
         answer:
-          'Immediately rush the patient to our 24x7 Emergency Trauma Unit in Bariatu, Ranchi or call our ambulance desk at +91 92633 97076 for swift resuscitation.',
+          'Immediately rush the patient to our 24x7 Emergency Trauma Unit in Bariatu, Ranchi or call our ambulance desk at +91 90316 13281 for swift resuscitation.',
       },
       {
         question: 'What non-invasive cardiac tests are available on campus?',
@@ -261,7 +261,7 @@ export const DEPARTMENT_DATA: Record<string, DepartmentData> = {
     aboutImage:
       'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80',
     aboutTags: [
-      'Advanced 4K Laparoscopy',
+      'Advanced Laparoscopic Surgery',
       'Laser Proctology (Piles/Fistula)',
       'Modular Sterile Operation Theatres',
       'Rapid Post-Op Recovery',
@@ -293,9 +293,9 @@ export const DEPARTMENT_DATA: Record<string, DepartmentData> = {
           'Yes, we offer advanced minimally invasive laser procedures for piles, fissures, and pilonidal sinuses with negligible blood loss and rapid healing.',
       },
       {
-        question: 'Does the hospital accept cashless insurance for surgeries?',
+        question: 'How do I schedule a surgical consultation?',
         answer:
-          'Yes, Clinica Cure Hospital supports major TPAs and health insurance providers with cashless desk assistance.',
+          'You can book an OPD consultation online via our Book Appointment page or call +91 92633 97076 to schedule a visit with our surgical team.',
       },
     ],
     relatedSlugs: ['gastroenterology', 'urology', 'anaesthesia-critical-care', 'obstetrics-gynecology'],
@@ -467,7 +467,7 @@ export const RELATED_DEPT_INFO: Record<
   },
   radiology: {
     title: 'Radiology & Imaging',
-    subtitle: 'Advanced 3T MRI, CT & ultrasound scans',
+    subtitle: 'Diagnostic MRI, CT & ultrasound scans',
     image:
       'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=160&q=80',
   },

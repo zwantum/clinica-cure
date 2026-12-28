@@ -47,7 +47,7 @@ export default function FloatingActions() {
 
         {/* 2. Emergency Helpline */}
         <a
-          href={`tel:${siteConfig.phoneRaw}`}
+          href={`tel:${siteConfig.emergencyPhoneRaw}`}
           className="flex items-center h-12 w-12 hover:w-[245px] rounded-full bg-white hover:bg-[#FEE2E2] border border-slate-200 shadow-lg transition-all duration-300 overflow-hidden relative group/btn cursor-pointer mb-3.5"
           title="Emergency Helpline"
         >
@@ -120,7 +120,7 @@ export default function FloatingActions() {
 
         {/* 2. Emergency Helpline */}
         <a
-          href={`tel:${siteConfig.phoneRaw}`}
+          href={`tel:${siteConfig.emergencyPhoneRaw}`}
           className="flex-1 min-w-0 max-w-[25%] flex flex-col items-center justify-center py-1 px-1 rounded-xl text-center group active:scale-95 transition-all select-none"
         >
           <div className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center">

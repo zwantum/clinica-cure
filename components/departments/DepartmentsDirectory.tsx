@@ -31,7 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { departments, type NavDepartment } from '@/config/navigation'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 
 const DEPT_ICONS: Record<string, LucideIcon> = {
   stethoscope: Stethoscope,
@@ -168,6 +168,7 @@ const CATEGORIES = [
 ]
 
 export default function DepartmentsDirectory() {
+  const liveDoctors = useLiveDoctors()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All Specialities')
 
@@ -292,7 +293,7 @@ export default function DepartmentsDirectory() {
 
           const Icon = DEPT_ICONS[dept.icon] ?? Plus
           const allDeptSlugs = [dept.slug, ...(dept.aliases || [])]
-          const docCount = SEED_DOCTORS.filter((d) =>
+          const docCount = liveDoctors.filter((d) =>
             d.departments.some((slug) => allDeptSlugs.includes(slug))
           ).length
 

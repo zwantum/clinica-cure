@@ -15,7 +15,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { siteConfig } from '@/config/site'
-import { getDoctorSchedule } from '@/config/doctor-schedules'
+import { getDoctorSchedule, getSlotsForDate } from '@/config/doctor-schedules'
 import { getDepartmentData } from '@/config/department-details'
 
 interface DoctorAppointmentSidebarProps {
@@ -41,9 +41,11 @@ export function DoctorAppointmentSidebar({
   const [currentDate, setCurrentDate] = useState(today)
   const [selectedDay, setSelectedDay] = useState(today.getDate())
 
+  const selectedDateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`
+  const dateSlots = getSlotsForDate(doctorSchedule, selectedDateStr)
   const timeSlots = [
-    ...doctorSchedule.slots.morning,
-    ...doctorSchedule.slots.evening,
+    ...dateSlots.morning,
+    ...dateSlots.evening,
   ]
   const [selectedSlot, setSelectedSlot] = useState(timeSlots[0] || '10:00 AM')
 
@@ -182,7 +184,8 @@ export function DoctorAppointmentSidebar({
               </h3>
             </div>
             <p className="mt-2 text-xs text-white/85 leading-relaxed">
-              Consult with {doctorName} for expert radiology and imaging services.
+              Consult with {doctorName} for expert{' '}
+              {departmentName ? departmentName.toLowerCase() : 'specialist'} care and consultation.
             </p>
           </div>
         </div>

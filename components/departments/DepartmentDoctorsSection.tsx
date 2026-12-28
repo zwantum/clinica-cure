@@ -1,10 +1,10 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import Link from 'next/link'
 import { Users, ArrowRight, Calendar, PhoneCall, Stethoscope } from 'lucide-react'
 import DepartmentDoctorCard from '@/components/departments/DepartmentDoctorCard'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import { siteConfig } from '@/config/site'
 
 interface DepartmentDoctorsSectionProps {
@@ -55,60 +55,15 @@ export default function DepartmentDoctorsSection({
   departmentName,
   departmentSlug,
   aliases = [],
-  initialDoctors = [],
 }: DepartmentDoctorsSectionProps) {
-  const [allRoster, setAllRoster] = useState<any[]>(() => [...SEED_DOCTORS, ...initialDoctors])
-
-  useEffect(() => {
-    // 1. Hydrate from admin localStorage if present
-    const loadFromStorage = () => {
-      try {
-        const cached = localStorage.getItem('clinicacure_admin_doctors')
-        if (cached) {
-          const list = JSON.parse(cached)
-          if (Array.isArray(list) && list.length > 0) {
-            const map = new Map<string, any>()
-            SEED_DOCTORS.forEach((d) => map.set(d.slug, d))
-            list.forEach((d) => map.set(d.slug, d))
-            setAllRoster(Array.from(map.values()))
-          }
-        }
-      } catch {}
-    }
-
-    loadFromStorage()
-
-    // 2. Also fetch from dynamic /api/doctors endpoint
-    fetch(`/api/doctors?department=${departmentSlug}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
-          setAllRoster((prev) => {
-            const map = new Map<string, any>()
-            prev.forEach((d) => map.set(d.slug, d))
-            json.data.forEach((d: any) => map.set(d.slug, d))
-            return Array.from(map.values())
-          })
-        }
-      })
-      .catch(() => {})
-
-    // 3. Listen for updates dispatched by admin doctor editor
-    const handleDoctorUpdated = () => {
-      loadFromStorage()
-    }
-
-    window.addEventListener('clinicacure_doctor_updated', handleDoctorUpdated)
-    return () => {
-      window.removeEventListener('clinicacure_doctor_updated', handleDoctorUpdated)
-    }
-  }, [departmentSlug])
+  const allRoster = useLiveDoctors()
 
   // Filter doctors that belong strictly to this department
   const filteredDoctors = useMemo(() => {
     const matched = allRoster.filter(
       (doc) =>
         doc.is_active !== false &&
+        doc.is_trashed !== true &&
         doctorMatchesDepartment(doc, departmentSlug, departmentName, aliases)
     )
 

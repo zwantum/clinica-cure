@@ -7,6 +7,7 @@ import { AdminSidebar } from './components/AdminSidebar'
 import { AdminHeader } from './components/AdminHeader'
 import { hasPermission } from './lib/permissions'
 import { AdminModule, StaffUser } from './types'
+import { siteConfig } from '@/config/site'
 
 function getRequiredModule(path: string): AdminModule | null {
   if (path === '/admin' || path.startsWith('/admin/overview')) return 'overview'
@@ -16,6 +17,7 @@ function getRequiredModule(path: string): AdminModule | null {
   if (path.startsWith('/admin/enquiries')) return 'enquiries'
   if (path.startsWith('/admin/reviews')) return 'reviews'
   if (path.startsWith('/admin/patient-stories')) return 'patient-stories'
+  if (path.startsWith('/admin/careers')) return 'careers'
   if (path.startsWith('/admin/blog')) return 'blog'
   if (path.startsWith('/admin/settings')) return 'settings'
   return null
@@ -31,6 +33,7 @@ function getFirstAllowedRoute(user: StaffUser | null): string {
     { id: 'enquiries', path: '/admin/enquiries' },
     { id: 'reviews', path: '/admin/reviews' },
     { id: 'patient-stories', path: '/admin/patient-stories' },
+    { id: 'careers', path: '/admin/careers' },
     { id: 'blog', path: '/admin/blog' },
     { id: 'settings', path: '/admin/settings' },
   ]
@@ -117,9 +120,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   const requiredModule = getRequiredModule(pathname)
+  const isBloodBankDisabled = requiredModule === 'blood-bank' && !siteConfig.features.bloodBank
   const isModuleAllowed =
-    !requiredModule ||
-    (staffUser && hasPermission(staffUser.role, requiredModule, 'view', staffUser.permissions))
+    !isBloodBankDisabled &&
+    (!requiredModule ||
+      (staffUser && hasPermission(staffUser.role, requiredModule, 'view', staffUser.permissions)))
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#172033] flex flex-col font-sans">

@@ -14,7 +14,6 @@ import {
   ChevronRight,
   ArrowRight,
   PhoneCall,
-  CheckCircle2,
   CalendarDays,
   Users,
   UserCheck,
@@ -104,7 +103,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* ── 1. HERO SECTION: FULL BACKGROUND IMAGE (CONSISTENT WITH DOCTORS & PATIENT STORIES) ── */}
-      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-6 sm:py-8 md:py-9 lg:py-16 min-h-[380px] sm:min-h-[420px] md:min-h-[460px] lg:min-h-[520px] flex items-center">
+      <section className="relative overflow-hidden bg-[#F0F8FC] border-b border-slate-200/80 py-8 sm:py-9 md:py-10 lg:py-12 min-h-[260px] sm:min-h-[290px] md:min-h-[320px] lg:min-h-[360px] flex items-center">
         {/* Full Right-anchored Hospital Building Image with smooth fade mask */}
         <div className="absolute top-0 bottom-0 right-0 w-full sm:w-[85%] md:w-[72%] lg:w-[64%] xl:w-[58%] 2xl:w-[54%] pointer-events-none select-none z-0">
           <img
@@ -135,11 +134,6 @@ export default function AboutPage() {
               <span>/</span>
               <span className="text-slate-800 font-semibold">About Us</span>
             </nav>
-
-            {/* Tag */}
-            <span className="text-xs sm:text-[13px] font-bold text-[#0E746D] uppercase tracking-wider block mb-2 sm:mb-2.5">
-              OUR STORY
-            </span>
 
             {/* Main Heading */}
             <h1 className="font-display font-bold text-slate-900 text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.12] tracking-tight">
@@ -205,7 +199,7 @@ export default function AboutPage() {
 
             <div className="w-14 h-1 bg-[#0E746D] my-4 rounded-full" />
 
-            <div className="space-y-4 text-slate-600 text-[14px] sm:text-sm leading-relaxed">
+            <div className="space-y-4 text-slate-600 text-base leading-relaxed">
               <p>
                 Clinica Cure was founded with a dedicated mission: to bring advanced multi-speciality
                 tertiary care within easy reach of every family in Ranchi and surrounding regions.
@@ -213,9 +207,9 @@ export default function AboutPage() {
                 renowned for its clinical precision, ethical care, and compassionate bedside approach.
               </p>
               <p>
-                Spread across an expansive 11-acre campus in Bariatu, our hospital complex incorporates
-                a modern 3-storey main facility, modular operating theatres, an advanced Intensive Care
-                Unit (ICU), dedicated emergency and trauma centres, and comprehensive radiology imaging.
+                Located in Bariatu, Ranchi, our hospital is equipped with modern medical infrastructure,
+                modular operating theatres, an Intensive Care Unit (ICU), 24x7 emergency care, and
+                in-house diagnostic and imaging facilities to support timely and accurate treatment.
               </p>
               <p>
                 Our multidisciplinary medical board brings together verified senior consultants across
@@ -224,25 +218,6 @@ export default function AboutPage() {
               </p>
             </div>
 
-            {/* 4 Feature Badges */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-5 border-t border-[#DDEAE7]">
-              <div className="flex items-center gap-2.5 text-[14px] sm:text-xs font-semibold text-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-[#0E746D] shrink-0" />
-                <span>24x7 Critical Care &amp; Trauma Unit</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[14px] sm:text-xs font-semibold text-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-[#0E746D] shrink-0" />
-                <span>30+ Cashless TPA &amp; Insurance Partners</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[14px] sm:text-xs font-semibold text-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-[#0E746D] shrink-0" />
-                <span>Verified Senior Medical Faculty</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[14px] sm:text-xs font-semibold text-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-[#0E746D] shrink-0" />
-                <span>Modern Diagnostic Imaging In-House</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -259,7 +234,7 @@ export default function AboutPage() {
               <h2 className="font-display font-extrabold text-slate-900 text-2xl sm:text-3xl lg:text-[34px] leading-tight tracking-tight">
                 Care Beyond Treatment
               </h2>
-              <p className="mt-3 text-[14px] sm:text-sm text-slate-600 leading-relaxed">
+              <p className="mt-3 text-base text-slate-600 leading-relaxed">
                 We go beyond just treating illnesses. Our focus is on overall well-being, combining
                 medical expertise, technology, and empathy to deliver the best outcomes.
               </p>
@@ -398,7 +373,7 @@ export default function AboutPage() {
                     <Users className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    50,000+
+                    12,000+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Happy Patients
@@ -414,7 +389,7 @@ export default function AboutPage() {
                     25+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
-                    Medical Specialities
+                    Medical Specialists
                   </span>
                 </div>
 
@@ -424,7 +399,7 @@ export default function AboutPage() {
                     <Activity className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    7,500+
+                    6,000+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Successful Surgeries
@@ -437,7 +412,7 @@ export default function AboutPage() {
                     <Award className="w-4.5 h-4.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={1.8} />
                   </div>
                   <span className="font-display font-bold text-xl sm:text-2xl md:text-[22px] lg:text-[28px] text-[#0E746D] leading-none">
-                    8+
+                    5+
                   </span>
                   <span className="mt-1.5 text-xs md:text-[11px] lg:text-xs xl:text-sm text-slate-500 font-medium leading-tight">
                     Years of Care
@@ -465,7 +440,7 @@ export default function AboutPage() {
                 <h2 className="font-display font-extrabold text-white text-2xl sm:text-3xl lg:text-4xl mt-2 leading-tight">
                   Ready to Consult Our Medical Specialists?
                 </h2>
-                <p className="mt-3 text-[14px] sm:text-sm text-white/85 leading-relaxed">
+                <p className="mt-3 text-base text-white/85 leading-relaxed">
                   Book a confirmed consultation with our senior doctors or reach our round-the-clock emergency desk. At Clinica Cure, compassionate care is always within your reach.
                 </p>
 

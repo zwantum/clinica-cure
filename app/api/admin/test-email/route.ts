@@ -70,7 +70,7 @@ export async function POST(req: Request) {
             </tr>
           </table>
           <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 24px;">
-            Clinica Cure Hospital &bull; Bariatu Road, Ranchi &bull; +91 92633 97076
+            Clinica Cure Hospital &bull; Behind Vishal Mega Mart, Gandhi Vihar, Kiran Enclave, Bariatu, Ranchi – 834009 (Jharkhand) &bull; +91 92633 97076 | Emergency: +91 90316 13281
           </p>
         </div>
       `,

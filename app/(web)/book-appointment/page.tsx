@@ -7,7 +7,7 @@ import AppointmentFaqSection from '@/components/appointment/AppointmentFaqSectio
 export const metadata: Metadata = {
   title: 'Book an Appointment | OPD Consultation | Clinica Cure Hospital Ranchi',
   description:
-    'Schedule your outpatient consultation at Clinica Cure Hospital Bariatu, Ranchi. Instant digital token booking with 34+ senior doctors across 20+ specialized clinical departments.',
+    'Schedule your outpatient consultation at Clinica Cure Hospital, Bariatu, Ranchi. Book OPD appointments with our specialist doctors across clinical departments.',
 }
 
 export default function BookAppointmentPage() {

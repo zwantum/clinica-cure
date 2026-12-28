@@ -461,7 +461,7 @@ export default function BloodDonorRegistrationForm({
 
                 <div className="mt-5 pt-3 border-t border-white/20 flex items-center justify-between text-[11px] text-emerald-200">
                   <span>Ground Floor Blood Centre, Bariatu</span>
-                  <span>24x7: {siteConfig.phone}</span>
+                  <span>24x7 Emergency: {siteConfig.emergencyPhone}</span>
                 </div>
               </div>
 

@@ -16,6 +16,7 @@ import {
   Building,
   Star,
   BookOpen,
+  Briefcase,
 } from 'lucide-react'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { PageHeader } from '../components/PageHeader'
@@ -29,7 +30,23 @@ import {
 import { fetchDoctors } from '../services/doctors'
 import { fetchBloodStock, getCachedBloodStock } from '../services/blood-bank'
 import { fetchEnquiries, getCachedEnquiries } from '../services/enquiries'
-import { AppointmentRecord, DoctorRecord, BloodStockRecord, EnquiryRecord } from '../types'
+import {
+  fetchJobs,
+  getCachedJobs,
+  fetchJobApplications,
+  getCachedJobApplications,
+} from '../services/careers'
+import { fetchGoogleReviews, getCachedGoogleReviews } from '../services/reviews'
+import {
+  AppointmentRecord,
+  DoctorRecord,
+  BloodStockRecord,
+  EnquiryRecord,
+  JobOpeningRecord,
+  JobApplicationRecord,
+  GoogleReviewRecord,
+} from '../types'
+import { siteConfig } from '@/config/site'
 
 export default function OverviewPage() {
   const [loading, setLoading] = useState(true)
@@ -37,6 +54,9 @@ export default function OverviewPage() {
   const [doctors, setDoctors] = useState<DoctorRecord[]>([])
   const [bloodStock, setBloodStock] = useState<BloodStockRecord[]>([])
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([])
+  const [jobs, setJobs] = useState<JobOpeningRecord[]>([])
+  const [applications, setApplications] = useState<JobApplicationRecord[]>([])
+  const [reviews, setReviews] = useState<GoogleReviewRecord[]>([])
 
   const loadData = async (isInitial = false) => {
     let hasCached = false
@@ -44,10 +64,16 @@ export default function OverviewPage() {
       const cachedApts = getCachedAppointments()
       const cachedStock = getCachedBloodStock()
       const cachedEnqs = getCachedEnquiries()
-      if (cachedApts || cachedStock || cachedEnqs) {
+      const cachedJobs = getCachedJobs()
+      const cachedApps = getCachedJobApplications()
+      const cachedReviews = getCachedGoogleReviews()
+      if (cachedApts || cachedStock || cachedEnqs || cachedJobs || cachedApps || cachedReviews) {
         if (cachedApts) setAppointments(cachedApts)
         if (cachedStock) setBloodStock(cachedStock)
         if (cachedEnqs) setEnquiries(cachedEnqs)
+        if (cachedJobs) setJobs(cachedJobs)
+        if (cachedApps) setApplications(cachedApps)
+        if (cachedReviews) setReviews(cachedReviews)
         hasCached = true
         setLoading(false)
       } else {
@@ -55,16 +81,22 @@ export default function OverviewPage() {
       }
     }
     try {
-      const [apts, docs, stock, enqs] = await Promise.all([
+      const [apts, docs, stock, enqs, jobsList, appsList, reviewsList] = await Promise.all([
         fetchAppointments(),
         fetchDoctors(),
-        fetchBloodStock(),
+        siteConfig.features.bloodBank ? fetchBloodStock() : Promise.resolve([]),
         fetchEnquiries(),
+        fetchJobs(true),
+        fetchJobApplications(),
+        fetchGoogleReviews(),
       ])
       setAppointments(apts)
       setDoctors(docs)
       setBloodStock(stock)
       setEnquiries(enqs)
+      setJobs(jobsList)
+      setApplications(appsList)
+      setReviews(reviewsList)
     } finally {
       if (!hasCached) setLoading(false)
     }
@@ -86,6 +118,8 @@ export default function OverviewPage() {
       window.addEventListener('clinicacure_enquiry_created', handleUpdate)
       window.addEventListener('clinicacure_enquiry_updated', handleUpdate)
       window.addEventListener('clinicacure_doctor_updated', handleUpdate)
+      window.addEventListener('clinicacure_careers_updated', handleUpdate)
+      window.addEventListener('clinicacure_reviews_updated', handleUpdate)
       window.addEventListener('focus', handleUpdate)
       window.addEventListener('storage', handleUpdate)
     }
@@ -100,6 +134,8 @@ export default function OverviewPage() {
         window.removeEventListener('clinicacure_enquiry_created', handleUpdate)
         window.removeEventListener('clinicacure_enquiry_updated', handleUpdate)
         window.removeEventListener('clinicacure_doctor_updated', handleUpdate)
+        window.removeEventListener('clinicacure_careers_updated', handleUpdate)
+        window.removeEventListener('clinicacure_reviews_updated', handleUpdate)
         window.removeEventListener('focus', handleUpdate)
         window.removeEventListener('storage', handleUpdate)
       }
@@ -117,6 +153,11 @@ export default function OverviewPage() {
   const activeDoctors = doctors.filter((d) => d.is_active && !d.is_on_leave)
   const criticalBlood = bloodStock.filter((b) => b.status === 'critical' || b.available_units <= b.min_threshold)
   const newEnquiries = enquiries.filter((e) => e.status === 'new')
+  const newApplications = applications.filter((a) => a.status === 'new')
+  const avgRating =
+    reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1)
+      : '4.8'
 
   return (
     <div className="space-y-6">
@@ -124,7 +165,11 @@ export default function OverviewPage() {
 
       <PageHeader
         title="Hospital Operational Overview"
-        description="Live status monitoring of Clinica Cure OPD queue, active rosters, blood bank, and enquiries."
+        description={
+          siteConfig.features.bloodBank
+            ? 'Live status monitoring of Clinica Cure OPD queue, active rosters, blood bank, and enquiries.'
+            : 'Live status monitoring of Clinica Cure OPD queue, active rosters, and enquiries.'
+        }
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -146,7 +191,7 @@ export default function OverviewPage() {
       />
 
       {/* Critical Operational Banner (If low blood or pending tasks exist) */}
-      {criticalBlood.length > 0 && (
+      {siteConfig.features.bloodBank && criticalBlood.length > 0 && (
         <div className="p-4 rounded-xl bg-[#FEE2E2] border border-[#FECACA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#DC2626]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#DC2626] text-white flex items-center justify-center shrink-0">
@@ -170,61 +215,77 @@ export default function OverviewPage() {
         </div>
       )}
 
-      {/* 6 Metric KPI Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
+      {/* Metric KPI Row */}
+      <div className={`grid grid-cols-2 sm:grid-cols-2 ${siteConfig.features.bloodBank ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3.5`}>
+        <Link
+          href="/admin/appointments"
+          className="p-4 bg-white border border-[#E5EAF0] hover:border-[#FFCC00] rounded-xl shadow-xs transition-colors block"
+        >
           <div className="flex items-center justify-between text-[#5F6B7A] mb-2">
-            <span className="text-xs font-semibold">Total Queue</span>
+            <span className="text-xs font-semibold">OPD Appointments</span>
             <CalendarDays className="w-4 h-4 text-[#5F6B7A]" />
           </div>
           <span className="text-2xl font-semibold text-[#172033] block">{appointments.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">Scheduled tokens</span>
-        </div>
+          <span className="text-[11px] text-[#5F6B7A] mt-1 block">
+            {pendingApts.length} pending • {confirmedApts.length} confirmed
+          </span>
+        </Link>
 
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
-          <div className="flex items-center justify-between text-[#D97706] mb-2">
-            <span className="text-xs font-semibold">Pending Review</span>
-            <Clock className="w-4 h-4" />
-          </div>
-          <span className="text-2xl font-semibold text-[#D97706] block">{pendingApts.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">Awaiting confirmation</span>
-        </div>
+        {siteConfig.features.bloodBank && (
+          <Link
+            href="/admin/blood-bank"
+            className="p-4 bg-white border border-[#E5EAF0] hover:border-[#FFCC00] rounded-xl shadow-xs transition-colors block"
+          >
+            <div className="flex items-center justify-between text-[#DC2626] mb-2">
+              <span className="text-xs font-semibold">Blood Alerts</span>
+              <Droplet className="w-4 h-4" />
+            </div>
+            <span className="text-2xl font-semibold text-[#DC2626] block">{criticalBlood.length}</span>
+            <span className="text-[11px] text-[#5F6B7A] mt-1 block">Low stock groups</span>
+          </Link>
+        )}
 
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
-          <div className="flex items-center justify-between text-[#16A34A] mb-2">
-            <span className="text-xs font-semibold">Confirmed</span>
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
-          <span className="text-2xl font-semibold text-[#16A34A] block">{confirmedApts.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">Ready for consult</span>
-        </div>
-
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
-          <div className="flex items-center justify-between text-[#172033] mb-2">
-            <span className="text-xs font-semibold">Doctors on Duty</span>
-            <UserCheck className="w-4 h-4 text-[#16A34A]" />
-          </div>
-          <span className="text-2xl font-semibold text-[#172033] block">{activeDoctors.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">of {doctors.length} specialists</span>
-        </div>
-
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
-          <div className="flex items-center justify-between text-[#DC2626] mb-2">
-            <span className="text-xs font-semibold">Blood Alerts</span>
-            <Droplet className="w-4 h-4" />
-          </div>
-          <span className="text-2xl font-semibold text-[#DC2626] block">{criticalBlood.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">Low stock groups</span>
-        </div>
-
-        <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
+        <Link
+          href="/admin/enquiries"
+          className="p-4 bg-white border border-[#E5EAF0] hover:border-[#FFCC00] rounded-xl shadow-xs transition-colors block"
+        >
           <div className="flex items-center justify-between text-[#2563EB] mb-2">
-            <span className="text-xs font-semibold">New Enquiries</span>
+            <span className="text-xs font-semibold">General Enquiries</span>
             <Mail className="w-4 h-4" />
           </div>
           <span className="text-2xl font-semibold text-[#2563EB] block">{newEnquiries.length}</span>
-          <span className="text-[11px] text-[#5F6B7A] mt-1 block">Unresolved messages</span>
-        </div>
+          <span className="text-[11px] text-[#5F6B7A] mt-1 block">
+            new of {enquiries.length} total
+          </span>
+        </Link>
+
+        <Link
+          href="/admin/reviews"
+          className="p-4 bg-white border border-[#E5EAF0] hover:border-[#FFCC00] rounded-xl shadow-xs transition-colors block"
+        >
+          <div className="flex items-center justify-between text-[#D97706] mb-2">
+            <span className="text-xs font-semibold">Google Reviews</span>
+            <Star className="w-4 h-4" />
+          </div>
+          <span className="text-2xl font-semibold text-[#172033] block">{reviews.length}</span>
+          <span className="text-[11px] text-[#5F6B7A] mt-1 block">
+            {avgRating} ★ avg rating
+          </span>
+        </Link>
+
+        <Link
+          href="/admin/careers"
+          className="p-4 bg-white border border-[#E5EAF0] hover:border-[#FFCC00] rounded-xl shadow-xs transition-colors block"
+        >
+          <div className="flex items-center justify-between text-[#0E746D] mb-2">
+            <span className="text-xs font-semibold">Job Applications</span>
+            <Briefcase className="w-4 h-4" />
+          </div>
+          <span className="text-2xl font-semibold text-[#0E746D] block">{applications.length}</span>
+          <span className="text-[11px] text-[#5F6B7A] mt-1 block">
+            {newApplications.length} new • {jobs.length} open roles
+          </span>
+        </Link>
       </div>
 
       {/* Main Operational Split: Today's OPD Schedule Table & Alerts */}
@@ -338,16 +399,18 @@ export default function OverviewPage() {
                 <ArrowRight className="w-3.5 h-3.5 text-[#5F6B7A]" />
               </Link>
 
-              <Link
-                href="/admin/blood-bank"
-                className="flex items-center justify-between p-2.5 rounded-lg border border-[#E5EAF0] hover:bg-[#F7F8FA] transition-colors text-xs font-semibold text-[#172033]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Droplet className="w-4 h-4 text-[#DC2626]" />
-                  <span>Update Blood Stock Units</span>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-[#5F6B7A]" />
-              </Link>
+              {siteConfig.features.bloodBank && (
+                <Link
+                  href="/admin/blood-bank"
+                  className="flex items-center justify-between p-2.5 rounded-lg border border-[#E5EAF0] hover:bg-[#F7F8FA] transition-colors text-xs font-semibold text-[#172033]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Droplet className="w-4 h-4 text-[#DC2626]" />
+                    <span>Update Blood Stock Units</span>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#5F6B7A]" />
+                </Link>
+              )}
 
               <Link
                 href="/admin/doctors"
@@ -392,37 +455,94 @@ export default function OverviewPage() {
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-[#5F6B7A]" />
               </Link>
+
+              <Link
+                href="/admin/careers"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-[#E5EAF0] hover:bg-[#F7F8FA] transition-colors text-xs font-semibold text-[#172033]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Briefcase className="w-4 h-4 text-[#0E746D]" />
+                  <span>Careers &amp; Job Openings</span>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-[#5F6B7A]" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Recent Enquiries & Job Applications Snapshot */}
+          <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-sm text-[#172033]">Recent Enquiries &amp; Applicants</h2>
+              <Link href="/admin/enquiries" className="text-xs font-bold text-[#0E746D] hover:underline">
+                View All
+              </Link>
+            </div>
+            <div className="space-y-2">
+              {enquiries.slice(0, 2).map((enq) => (
+                <Link
+                  key={enq.id}
+                  href={`/admin/enquiries/${enq.id}`}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5EAF0] hover:border-[#2563EB]/40 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-xs font-bold text-[#172033] truncate">{enq.name}</span>
+                    <span className="block text-[11px] text-[#5F6B7A] truncate">
+                      Enquiry • {enq.subject || 'General Query'}
+                    </span>
+                  </div>
+                  <StatusBadge status={enq.status} />
+                </Link>
+              ))}
+              {applications.slice(0, 2).map((app) => (
+                <Link
+                  key={app.id}
+                  href="/admin/careers"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5EAF0] hover:border-[#0E746D]/40 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-xs font-bold text-[#172033] truncate">{app.applicant_name}</span>
+                    <span className="block text-[11px] text-[#5F6B7A] truncate">
+                      Job • {app.job_title}
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#EEF9F7] text-[#0E746D]">
+                    {app.status}
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
 
           {/* Blood Stock Status Snapshot */}
-          <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-bold text-sm text-[#172033]">Blood Bank Snapshot</h2>
-              <Link href="/admin/blood-bank" className="text-xs font-bold text-[#DC2626] hover:underline">
-                View All
-              </Link>
+          {siteConfig.features.bloodBank && (
+            <div className="p-4 bg-white border border-[#E5EAF0] rounded-xl shadow-xs">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-bold text-sm text-[#172033]">Blood Bank Snapshot</h2>
+                <Link href="/admin/blood-bank" className="text-xs font-bold text-[#DC2626] hover:underline">
+                  View All
+                </Link>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {bloodStock.map((b) => {
+                  const isLong = b.blood_group.length > 5
+                  return (
+                    <div
+                      key={b.blood_group}
+                      className={`p-2 rounded-lg text-center border ${isLong ? 'col-span-2' : 'col-span-1'} ${b.status === 'critical'
+                        ? 'bg-[#FEE2E2] border-[#FECACA] text-[#DC2626]'
+                        : b.status === 'moderate'
+                          ? 'bg-[#FEF3C7] border-[#FDE68A] text-[#D97706]'
+                          : 'bg-[#F7F8FA] border-[#E5EAF0] text-[#172033]'
+                        }`}
+                    >
+                      <span className="block text-xs font-bold truncate">{b.blood_group}</span>
+                      <span className="block text-sm font-semibold mt-0.5">{b.available_units}u</span>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-4 gap-2">
-              {bloodStock.map((b) => {
-                const isLong = b.blood_group.length > 5
-                return (
-                  <div
-                    key={b.blood_group}
-                    className={`p-2 rounded-lg text-center border ${isLong ? 'col-span-2' : 'col-span-1'} ${b.status === 'critical'
-                      ? 'bg-[#FEE2E2] border-[#FECACA] text-[#DC2626]'
-                      : b.status === 'moderate'
-                        ? 'bg-[#FEF3C7] border-[#FDE68A] text-[#D97706]'
-                        : 'bg-[#F7F8FA] border-[#E5EAF0] text-[#172033]'
-                      }`}
-                  >
-                    <span className="block text-xs font-bold truncate">{b.blood_group}</span>
-                    <span className="block text-sm font-semibold mt-0.5">{b.available_units}u</span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -26,15 +26,15 @@ import {
   Lock,
 } from 'lucide-react'
 import { departments } from '@/config/navigation'
-import { SEED_DOCTORS } from '@/config/constants'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import { siteConfig } from '@/config/site'
 import { safeSetItem, safeGetItem } from '@/app/admin/lib/safeStorage'
 import {
   getDoctorSchedule,
+  getSlotsForDate,
   isDoctorAvailableOnDate,
   getNextAvailableDate,
   getUpcomingDaysForDoctor,
-  DEFAULT_DOCTOR_SCHEDULE,
 } from '@/config/doctor-schedules'
 import { OpdPrintSlipModal } from '@/app/admin/components/OpdPrintSlipModal'
 import { AppointmentRecord } from '@/app/admin/types'
@@ -57,6 +57,7 @@ export default function AppointmentBookingEngine() {
   const initialDate = searchParams.get('date') || ''
   const initialSlot = searchParams.get('slot') || ''
 
+  const liveDoctors = useLiveDoctors()
   const isDirectDoctor = Boolean(initialDoctorSlug)
   const [isWizardMode, setIsWizardMode] = useState(false)
   const [showPrintModal, setShowPrintModal] = useState(false)
@@ -95,23 +96,28 @@ export default function AppointmentBookingEngine() {
   // Prefill from URL query parameters
   useEffect(() => {
     if (initialDoctorSlug) {
-      const doc = SEED_DOCTORS.find((d) => d.slug === initialDoctorSlug)
+      const doc = liveDoctors.find((d) => d.slug === initialDoctorSlug)
       if (doc) {
         const docDept = departments.find(
           (d) =>
             doc.departments.includes(d.slug) ||
             (d.aliases && d.aliases.some((a) => doc.departments.includes(a)))
         )
-        const validDate = initialDate && isDoctorAvailableOnDate(doc.slug, initialDate)
+        const docSched = getDoctorSchedule(doc.slug, doc.schedule_sessions, doc.is_on_leave)
+        const validDate = initialDate && isDoctorAvailableOnDate(doc.slug, initialDate, docSched)
           ? initialDate
-          : getNextAvailableDate(doc.slug)
+          : getNextAvailableDate(doc.slug, new Date(), docSched)
+        const dateSlots = getSlotsForDate(docSched, validDate)
+        const allDateSlots = [...dateSlots.morning, ...dateSlots.evening]
 
         setFormData((prev) => ({
           ...prev,
           doctor: doc.name,
           department: docDept ? docDept.name : prev.department,
           date: validDate,
-          time: initialSlot || prev.time,
+          time: initialSlot && allDateSlots.includes(initialSlot)
+            ? initialSlot
+            : (allDateSlots[0] || prev.time),
         }))
       }
     } else if (initialDeptSlug) {
@@ -125,59 +131,96 @@ export default function AppointmentBookingEngine() {
         }))
       }
     }
-  }, [initialDoctorSlug, initialDeptSlug, initialDate, initialSlot])
+  }, [initialDoctorSlug, initialDeptSlug, initialDate, initialSlot, liveDoctors])
 
   // Contextual doctors filtered by selected department
   const selectedDeptObj = departments.find((d) => d.name === formData.department)
   const availableDoctors = useMemo(() => {
-    if (!selectedDeptObj) return SEED_DOCTORS
+    if (!selectedDeptObj) return liveDoctors
     const allSlugs = [selectedDeptObj.slug, ...(selectedDeptObj.aliases || [])]
-    return SEED_DOCTORS.filter((doc) => doc.departments.some((d) => allSlugs.includes(d)))
-  }, [selectedDeptObj])
+    return liveDoctors.filter((doc) => doc.departments.some((d) => allSlugs.includes(d)))
+  }, [selectedDeptObj, liveDoctors])
 
   // Selected doctor object and schedule
   const selectedDoctorObj = useMemo(() => {
-    return SEED_DOCTORS.find((d) => d.name === formData.doctor)
-  }, [formData.doctor])
+    return liveDoctors.find((d) => d.name === formData.doctor)
+  }, [formData.doctor, liveDoctors])
 
   const doctorSchedule = useMemo(() => {
-    return getDoctorSchedule(selectedDoctorObj?.slug || formData.doctor)
+    return getDoctorSchedule(
+      selectedDoctorObj?.slug || formData.doctor,
+      selectedDoctorObj?.schedule_sessions,
+      selectedDoctorObj?.is_on_leave
+    )
   }, [selectedDoctorObj, formData.doctor])
+
+  // Active time slots for the currently selected date
+  const activeDateSlots = useMemo(() => {
+    return getSlotsForDate(doctorSchedule, formData.date)
+  }, [doctorSchedule, formData.date])
 
   // Upcoming 14 calendar days reflecting doctor availability
   const upcomingDays = useMemo(() => {
-    return getUpcomingDaysForDoctor(selectedDoctorObj?.slug || formData.doctor, 14)
-  }, [selectedDoctorObj, formData.doctor])
+    return getUpcomingDaysForDoctor(selectedDoctorObj?.slug || formData.doctor, 14, doctorSchedule)
+  }, [selectedDoctorObj, formData.doctor, doctorSchedule])
 
   // Only the selected doctor's scheduled days are shown
   const scheduledDays = useMemo(() => {
     return upcomingDays.filter((day) => day.isAvailable)
   }, [upcomingDays])
 
+  // Keep selected date & slot valid when live schedule updates
+  useEffect(() => {
+    if (!formData.doctor) return
+    const validDate = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date, doctorSchedule)
+      ? formData.date
+      : getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor, new Date(), doctorSchedule)
+    const slotsForValidDate = getSlotsForDate(doctorSchedule, validDate)
+    const allSlots = [...slotsForValidDate.morning, ...slotsForValidDate.evening]
+    const validTime = allSlots.includes(formData.time) ? formData.time : (allSlots[0] || '')
+
+    if (validDate !== formData.date || validTime !== formData.time) {
+      setFormData((prev) => ({
+        ...prev,
+        date: validDate,
+        time: validTime,
+      }))
+    }
+  }, [formData.doctor, formData.date, formData.time, selectedDoctorObj, doctorSchedule])
+
   // Validate or adjust date when doctor changes
   const handleDoctorChange = (doctorName: string) => {
-    const doc = SEED_DOCTORS.find((d) => d.name === doctorName)
-    const nextDate = doc ? getNextAvailableDate(doc.slug) : getNextAvailableDate()
-    const sched = getDoctorSchedule(doc?.slug)
-    const firstSlot = sched.slots.morning[0] || '10:00 AM'
+    const doc = liveDoctors.find((d) => d.name === doctorName)
+    const sched = getDoctorSchedule(doc?.slug || doctorName, doc?.schedule_sessions, doc?.is_on_leave)
+    const validDate = isDoctorAvailableOnDate(doc?.slug || doctorName, formData.date, sched)
+      ? formData.date
+      : getNextAvailableDate(doc?.slug || doctorName, new Date(), sched)
+    const dateSlots = getSlotsForDate(sched, validDate)
+    const firstSlot = dateSlots.morning[0] || dateSlots.evening[0] || ''
 
     setFormData((prev) => ({
       ...prev,
       doctor: doctorName,
-      date: isDoctorAvailableOnDate(doc?.slug, prev.date) ? prev.date : nextDate,
+      date: validDate,
       time: firstSlot,
     }))
   }
 
   // Handle date selection with availability validation
   const handleDateSelect = (selectedDateStr: string) => {
-    const isAvail = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, selectedDateStr)
+    const isAvail = isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, selectedDateStr, doctorSchedule)
     if (!isAvail && formData.doctor) {
       setErrorMsg(`Dr. ${formData.doctor} is not scheduled on this day. Available days: ${doctorSchedule.daysLabel}.`)
       return
     }
     setErrorMsg('')
-    setFormData((prev) => ({ ...prev, date: selectedDateStr }))
+    const dateSlots = getSlotsForDate(doctorSchedule, selectedDateStr)
+    const allSlots = [...dateSlots.morning, ...dateSlots.evening]
+    setFormData((prev) => ({
+      ...prev,
+      date: selectedDateStr,
+      time: allSlots.includes(prev.time) ? prev.time : (allSlots[0] || ''),
+    }))
   }
 
   const nextStep = () => {
@@ -199,8 +242,8 @@ export default function AppointmentBookingEngine() {
         return
       }
       // Ensure date is valid for this doctor
-      if (!isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date)) {
-        const nextDate = getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor)
+      if (!isDoctorAvailableOnDate(selectedDoctorObj?.slug || formData.doctor, formData.date, doctorSchedule)) {
+        const nextDate = getNextAvailableDate(selectedDoctorObj?.slug || formData.doctor, new Date(), doctorSchedule)
         setFormData((prev) => ({ ...prev, date: nextDate }))
       }
     }
@@ -923,38 +966,13 @@ export default function AppointmentBookingEngine() {
                     </label>
 
                     {/* Morning Slots */}
-                    <div>
-                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
-                        Morning Sessions
-                      </span>
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        {doctorSchedule.slots.morning.map((slot) => {
-                          const isSelected = formData.time === slot
-                          return (
-                            <button
-                              key={slot}
-                              type="button"
-                              onClick={() => setFormData({ ...formData, time: slot })}
-                              className={`py-2.5 px-2 text-xs font-semibold rounded-xl border text-center transition-all cursor-pointer ${isSelected
-                                ? 'bg-[#0E746D] text-white border-[#0E746D] shadow-xs'
-                                : 'bg-[#F8FAF9] text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
-                                }`}
-                            >
-                              {slot}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Evening Slots */}
-                    {doctorSchedule.slots.evening.length > 0 && (
+                    {activeDateSlots.morning.length > 0 && (
                       <div>
                         <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
-                          Afternoon &amp; Evening Sessions
+                          Morning Sessions
                         </span>
                         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                          {doctorSchedule.slots.evening.map((slot) => {
+                          {activeDateSlots.morning.map((slot) => {
                             const isSelected = formData.time === slot
                             return (
                               <button
@@ -971,6 +989,39 @@ export default function AppointmentBookingEngine() {
                             )
                           })}
                         </div>
+                      </div>
+                    )}
+
+                    {/* Evening Slots */}
+                    {activeDateSlots.evening.length > 0 && (
+                      <div>
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                          Afternoon &amp; Evening Sessions
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                          {activeDateSlots.evening.map((slot) => {
+                            const isSelected = formData.time === slot
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, time: slot })}
+                                className={`py-2.5 px-2 text-xs font-semibold rounded-xl border text-center transition-all cursor-pointer ${isSelected
+                                  ? 'bg-[#0E746D] text-white border-[#0E746D] shadow-xs'
+                                  : 'bg-[#F8FAF9] text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                  }`}
+                              >
+                                {slot}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeDateSlots.morning.length === 0 && activeDateSlots.evening.length === 0 && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                        No consultation slots are available for this date. Please select another scheduled day.
                       </div>
                     )}
                   </div>
@@ -1204,7 +1255,7 @@ export default function AppointmentBookingEngine() {
               <div className="space-y-3 pt-2 text-xs text-slate-600">
                 <div className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#0E746D] shrink-0 mt-0.5" />
-                  <span><strong>Zero Online Booking Fee</strong> — free instant confirmation.</span>
+                  <span><strong>No Online Booking Fee</strong> — instant appointment confirmation.</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#0E746D] shrink-0 mt-0.5" />
@@ -1212,7 +1263,7 @@ export default function AppointmentBookingEngine() {
                 </div>
                 <div className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#0E746D] shrink-0 mt-0.5" />
-                  <span><strong>Dedicated Reception Desk</strong> at our Bariatu hospital campus.</span>
+                  <span><strong>Dedicated Reception Desk</strong> at Bariatu, Ranchi.</span>
                 </div>
               </div>
 
@@ -1243,11 +1294,11 @@ export default function AppointmentBookingEngine() {
                 </p>
 
                 <a
-                  href={`tel:${siteConfig.phoneRaw}`}
+                  href={`tel:${siteConfig.emergencyPhoneRaw}`}
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white text-[#0B5C56] hover:bg-slate-100 font-bold text-xs shadow-md transition-all"
                 >
                   <Phone className="w-4 h-4 text-red-600" />
-                  <span>Call Emergency: {siteConfig.phone}</span>
+                  <span>Call Emergency: {siteConfig.emergencyPhone}</span>
                 </a>
               </div>
             </div>

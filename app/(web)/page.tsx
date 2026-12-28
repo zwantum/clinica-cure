@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import HeroBanner from '@/components/home/HeroBanner'
 import QuickActions from '@/components/home/QuickActions'
 import AboutSection from '@/components/home/AboutSection'
@@ -11,7 +12,7 @@ import BlogUpdatesSection from '@/components/home/BlogUpdatesSection'
 import FaqSection from '@/components/home/FaqSection'
 import ContactSection from '@/components/home/ContactSection'
 
-export const revalidate = 0
+export const revalidate = 60
 
 export default function HomePage() {
   return (
@@ -44,7 +45,9 @@ export default function HomePage() {
       <PatientStoriesSection />
 
       {/* 10. Health Insights & Hospital Blog (2 Big Cards + 3 Small Column Cards) */}
-      <BlogUpdatesSection />
+      <Suspense fallback={null}>
+        <BlogUpdatesSection />
+      </Suspense>
 
       {/* 11. Frequently Asked Questions Accordion */}
       <FaqSection />

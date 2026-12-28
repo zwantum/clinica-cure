@@ -9,6 +9,7 @@ export interface DoctorSchedule {
     morning: string[]
     evening: string[]
   }
+  slotsByDay?: Record<number, { morning: string[]; evening: string[] }>
   shift1Label?: string
   shift2Label?: string
 }
@@ -151,7 +152,15 @@ export function parseDaysString(dayStr: string): number[] {
   return Array.from(days).sort((a, b) => a - b)
 }
 
-export function parseSessionsToSchedule(sessions?: Array<{ day: string; timings: string; status?: string }>): DoctorSchedule | null {
+export interface SessionInput {
+  day: string
+  timings?: string
+  shift1?: string
+  shift2?: string
+  status?: string
+}
+
+export function parseSessionsToSchedule(sessions?: SessionInput[]): DoctorSchedule | null {
   if (!sessions || sessions.length === 0) return null
 
   const availableDaysSet = new Set<number>()
@@ -163,46 +172,63 @@ export function parseSessionsToSchedule(sessions?: Array<{ day: string; timings:
       daysLabel: 'Unavailable / On Leave',
       timingsLabel: 'Not Available',
       slots: { morning: [], evening: [] },
+      slotsByDay: {},
     }
   }
 
   const daysLabels: string[] = []
   const timingsLabels: string[] = []
 
-  validSessions.forEach((sess) => {
-    const dList = parseDaysString(sess.day)
-    dList.forEach((d) => availableDaysSet.add(d))
-    if (!daysLabels.includes(sess.day)) daysLabels.push(sess.day)
-    if (!timingsLabels.includes(sess.timings)) timingsLabels.push(sess.timings)
-  })
-
-  // Slots generation
+  // Slots generation (combined + per-day)
   const morningSlots: string[] = []
   const eveningSlots: string[] = []
+  const slotsByDay: Record<number, { morning: string[]; evening: string[] }> = {}
   let shift1Label = ''
   let shift2Label = ''
 
   validSessions.forEach((sess) => {
+    const dList = parseDaysString(sess.day)
+    dList.forEach((d) => {
+      availableDaysSet.add(d)
+      if (!slotsByDay[d]) slotsByDay[d] = { morning: [], evening: [] }
+    })
+    if (!daysLabels.includes(sess.day)) daysLabels.push(sess.day)
+
+    const rawTimings =
+      (sess.timings && sess.timings.trim() && sess.timings !== 'Not Available')
+        ? sess.timings
+        : [sess.shift1, sess.shift2].filter(Boolean).join(' & ')
+
+    if (rawTimings && !timingsLabels.includes(rawTimings)) {
+      timingsLabels.push(rawTimings)
+    }
+
     // Handle multiple shifts separated by '&' (e.g. "10:00 AM – 01:00 PM & 04:00 PM – 07:00 PM")
-    const shiftStrings = sess.timings.split('&').map((s) => s.trim()).filter(Boolean)
+    const shiftStrings = rawTimings.split('&').map((s) => s.trim()).filter(Boolean)
     shiftStrings.forEach((shift, sIdx) => {
       const raw = shift.replace(/–|—/g, '-').replace(/\bto\b/i, '-').trim()
       const parts = raw.split('-').map((p) => p.trim())
       if (parts.length === 2) {
         const startMin = parseTimeToMinutes(parts[0])
         const generated = generateSlotsBetween(parts[0], parts[1])
-        // If first shift and starts before 2:00 PM (840 min), categorize as morning
-        const isMorning = sIdx === 0 && (startMin === null || startMin < 840)
+        // Categorize before 2:00 PM (840 min) as morning, 2:00 PM+ as afternoon/evening
+        const isMorning = startMin !== null ? startMin < 840 : sIdx === 0
 
         if (isMorning) {
           if (!shift1Label) shift1Label = shift
           generated.forEach((slot) => {
             if (!morningSlots.includes(slot)) morningSlots.push(slot)
+            dList.forEach((d) => {
+              if (!slotsByDay[d].morning.includes(slot)) slotsByDay[d].morning.push(slot)
+            })
           })
         } else {
           if (!shift2Label) shift2Label = shift
           generated.forEach((slot) => {
             if (!eveningSlots.includes(slot)) eveningSlots.push(slot)
+            dList.forEach((d) => {
+              if (!slotsByDay[d].evening.includes(slot)) slotsByDay[d].evening.push(slot)
+            })
           })
         }
       }
@@ -212,17 +238,32 @@ export function parseSessionsToSchedule(sessions?: Array<{ day: string; timings:
   return {
     availableDays: Array.from(availableDaysSet).sort((a, b) => a - b),
     daysLabel: daysLabels.join(', '),
-    timingsLabel: timingsLabels.join(' & '),
+    timingsLabel: timingsLabels.join(' & ') || 'By Appointment',
     slots: {
       morning: morningSlots,
       evening: eveningSlots,
     },
+    slotsByDay,
     shift1Label,
     shift2Label,
   }
 }
 
-export function getDoctorSchedule(slugOrName?: string, customSessions?: Array<{ day: string; timings: string; status?: string }>): DoctorSchedule {
+export function getDoctorSchedule(
+  slugOrName?: string,
+  customSessions?: SessionInput[],
+  isOnLeave?: boolean
+): DoctorSchedule {
+  if (isOnLeave) {
+    return {
+      availableDays: [],
+      daysLabel: 'Currently On Leave',
+      timingsLabel: 'Not Available',
+      slots: { morning: [], evening: [] },
+      slotsByDay: {},
+    }
+  }
+
   if (customSessions && customSessions.length > 0) {
     const fromCustom = parseSessionsToSchedule(customSessions)
     if (fromCustom) return fromCustom
@@ -249,21 +290,56 @@ export function getDoctorSchedule(slugOrName?: string, customSessions?: Array<{ 
   return DEFAULT_DOCTOR_SCHEDULE
 }
 
+function resolveScheduleInput(
+  slugOrName?: string,
+  scheduleOrSessions?: DoctorSchedule | SessionInput[],
+  isOnLeave?: boolean
+): DoctorSchedule {
+  if (isOnLeave) {
+    return getDoctorSchedule(slugOrName, undefined, true)
+  }
+  if (scheduleOrSessions && !Array.isArray(scheduleOrSessions)) {
+    return scheduleOrSessions
+  }
+  return getDoctorSchedule(slugOrName, Array.isArray(scheduleOrSessions) ? scheduleOrSessions : undefined)
+}
+
+export function getSlotsForDate(
+  schedule: DoctorSchedule,
+  dateStr?: string
+): { morning: string[]; evening: string[] } {
+  if (!dateStr || !schedule.slotsByDay) return schedule.slots
+  const [year, month, day] = dateStr.split('-').map(Number)
+  if (!year || !month || !day) return schedule.slots
+  const dayOfWeek = new Date(year, month - 1, day).getDay()
+  return schedule.slotsByDay[dayOfWeek] || schedule.slots
+}
+
 // Check if a doctor is available on a specific date string (YYYY-MM-DD)
-export function isDoctorAvailableOnDate(slugOrName: string | undefined, dateStr: string): boolean {
+export function isDoctorAvailableOnDate(
+  slugOrName: string | undefined,
+  dateStr: string,
+  scheduleOrSessions?: DoctorSchedule | SessionInput[],
+  isOnLeave?: boolean
+): boolean {
   if (!dateStr) return false
   const [year, month, day] = dateStr.split('-').map(Number)
   const d = new Date(year, month - 1, day)
   const dayOfWeek = d.getDay() // 0 to 6
-  const schedule = getDoctorSchedule(slugOrName)
+  const schedule = resolveScheduleInput(slugOrName, scheduleOrSessions, isOnLeave)
   return schedule.availableDays.includes(dayOfWeek)
 }
 
 // Find next valid available date for a doctor starting from today
-export function getNextAvailableDate(slugOrName?: string, fromDate = new Date()): string {
-  const schedule = getDoctorSchedule(slugOrName)
+export function getNextAvailableDate(
+  slugOrName?: string,
+  fromDate = new Date(),
+  scheduleOrSessions?: DoctorSchedule | SessionInput[],
+  isOnLeave?: boolean
+): string {
+  const schedule = resolveScheduleInput(slugOrName, scheduleOrSessions, isOnLeave)
   const cur = new Date(fromDate)
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 21; i++) {
     const dayOfWeek = cur.getDay()
     if (schedule.availableDays.includes(dayOfWeek)) {
       const y = cur.getFullYear()
@@ -276,9 +352,14 @@ export function getNextAvailableDate(slugOrName?: string, fromDate = new Date())
   return fromDate.toISOString().split('T')[0]
 }
 
-// Generate the next 14 calendar days with doctor availability status
-export function getUpcomingDaysForDoctor(slugOrName?: string, count = 14) {
-  const schedule = getDoctorSchedule(slugOrName)
+// Generate the next N calendar days with doctor availability status
+export function getUpcomingDaysForDoctor(
+  slugOrName?: string,
+  count = 14,
+  scheduleOrSessions?: DoctorSchedule | SessionInput[],
+  isOnLeave?: boolean
+) {
+  const schedule = resolveScheduleInput(slugOrName, scheduleOrSessions, isOnLeave)
   const days = []
   const today = new Date()
 

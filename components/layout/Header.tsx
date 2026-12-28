@@ -167,7 +167,7 @@ export default function Header() {
 
             {/* 24/7 Emergency */}
             <a
-              href={`tel:${siteConfig.phoneRaw}`}
+              href={`tel:${siteConfig.emergencyPhoneRaw}`}
               aria-label="24/7 Emergency Helpline"
               className="relative inline-flex items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:px-3.5 sm:py-2 lg:px-4 lg:py-2.5 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shrink-0 sm:bg-gradient-to-r sm:from-red-600 sm:via-rose-600 sm:to-red-600 sm:hover:from-red-700 sm:hover:to-rose-700 sm:text-white emergency-glow sm:shadow-md"
             >
@@ -260,12 +260,22 @@ export default function Header() {
               </Link>
 
               <Link
-                href="/blood-bank"
+                href="/careers"
                 onMouseEnter={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
-                Blood Bank &amp; Donation
+                Careers
               </Link>
+
+              {siteConfig.features.bloodBank && (
+                <Link
+                  href="/blood-bank"
+                  onMouseEnter={() => setMegaMenuOpen(false)}
+                  className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
+                >
+                  Blood Bank &amp; Donation
+                </Link>
+              )}
 
               <Link
                 href="/blog"

@@ -20,6 +20,7 @@ import {
   SYSTEM_ROLE_PERMISSIONS,
 } from '../../lib/permissions'
 import { RoleSlug, AdminModule, PermissionMatrix } from '../../types'
+import { siteConfig } from '@/config/site'
 
 export default function RolesPermissionsPage() {
   const [selectedRole, setSelectedRole] = useState<RoleSlug>('super_admin')
@@ -51,9 +52,12 @@ export default function RolesPermissionsPage() {
     { id: 'appointments', name: 'Appointments Desk', specialAction: 'Confirm, Cancel, Reschedule, Complete' },
     { id: 'doctors', name: 'Doctors Roster', specialAction: 'Unpublish, On-duty/Leave Toggle' },
     { id: 'availability', name: 'Consultation Timings', specialAction: 'Emergency date-specific blocks' },
-    { id: 'blood-bank', name: 'Blood Bank', specialAction: 'Adjust unit quantities, Dispense to OT' },
+    ...(siteConfig.features.bloodBank
+      ? [{ id: 'blood-bank' as AdminModule, name: 'Blood Bank', specialAction: 'Adjust unit quantities, Dispense to OT' }]
+      : []),
     { id: 'enquiries', name: 'Patient Enquiries CRM', specialAction: 'Assign desk, Log internal staff notes' },
     { id: 'reviews', name: 'Google Reviews Wall', specialAction: 'Add verified patient reviews, delete or edit rating' },
+    { id: 'careers', name: 'Careers & Recruitment', specialAction: 'Post, edit, close jobs & manage applications' },
     { id: 'blog', name: 'Blog Management', specialAction: 'Create, edit, schedule and publish articles' },
     { id: 'settings', name: 'Settings & RBAC', specialAction: 'Manage team logins, Modify role permissions' },
   ]
@@ -107,6 +111,7 @@ export default function RolesPermissionsPage() {
       enquiries: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       reviews: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       'patient-stories': { can_view: false, can_create: false, can_edit: false, can_delete: false },
+      careers: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       blog: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       settings: { can_view: false, can_create: false, can_edit: false, can_delete: false },
     }

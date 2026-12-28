@@ -16,7 +16,6 @@ import {
   Clock,
   Heart,
   Stethoscope,
-  HelpCircle,
   Plus,
   Minus,
   Activity,
@@ -29,27 +28,27 @@ import FeaturedCoreDoctorsSection from '@/components/doctors/FeaturedCoreDoctors
 // Clinical excellence pillars
 const EXCELLENCE_PILLARS = [
   {
-    title: 'Multidisciplinary Medical Boards',
+    title: 'Collaborative Specialist Care',
     description:
-      'Complex neurosurgical, trauma, and surgical cases are reviewed collaboratively by senior consultants to determine the safest treatment plan.',
+      'Specialists across medicine, surgery, and critical care coordinate closely to plan safe, effective treatment for every patient.',
     icon: Stethoscope,
   },
   {
-    title: 'Minimally Invasive & Laparoscopic Care',
+    title: 'Comprehensive Clinical Care',
     description:
-      'Advanced laparoscopic and keyhole interventions ensure minimal tissue trauma, lesser pain, reduced blood loss, and rapid post-op discharge.',
+      'From routine outpatient consultations to specialized procedures and inpatient care, our team supports every stage of treatment.',
     icon: Activity,
   },
   {
-    title: '24x7 Critical Care & Anaesthesia',
+    title: 'Critical Care & Anaesthesia',
     description:
-      'Every major surgery and high-risk outpatient consultation is backed by round-the-clock intensive care physicians and state-of-the-art ICU monitoring.',
+      'Inpatient and emergency care is supported by dedicated critical care physicians, anaesthesia specialists, and continuous ICU monitoring.',
     icon: ShieldCheck,
   },
   {
-    title: 'Transparent & Empathetic Practice',
+    title: 'Patient-Centered Practice',
     description:
-      'Clear medical explanations, evidence-based diagnostic prescriptions, and transparent patient counseling with zero hidden charges or unnecessary tests.',
+      'Clear medical explanations, thoughtful diagnostic evaluation, and compassionate counseling tailored to each patient and family.',
     icon: Heart,
   },
 ]
@@ -58,23 +57,23 @@ const EXCELLENCE_PILLARS = [
 const DOCTOR_FAQS = [
   {
     q: 'How do I book an OPD appointment with a specialist at Clinica Cure?',
-    a: 'You can book an appointment online by clicking "Book Appointment" on any doctor card, using our instant WhatsApp desk, or by calling our hospital reception at +91 92633 97076. Walk-in appointments are also accommodated during OPD hours.',
+    a: 'You can book an appointment online using the "Book Appointment" button on any doctor card, or by calling our hospital reception at +91 92633 97076. Walk-in consultations are also accommodated during OPD hours.',
   },
   {
     q: 'What documents should I bring for my first consultation?',
-    a: 'Please carry your valid government ID, past medical records, discharge summaries, previous prescription slips, diagnostic reports (X-rays, blood tests, MRI/CT scans), and current medication details.',
+    a: 'Please carry a valid ID along with any previous prescriptions, discharge summaries, diagnostic reports, or current medication details.',
   },
   {
     q: 'Can I see a specialist immediately in case of an emergency?',
-    a: 'Yes. Our 24x7 Emergency & Trauma Care Department is always operational with dedicated medical officers and on-call surgeons. Critical cases are attended to immediately without waiting for an OPD slot.',
+    a: 'Yes. Our Emergency & Trauma Care unit is available around the clock, and urgent cases are attended to promptly without waiting for a regular OPD slot.',
   },
   {
     q: 'Do Clinica Cure doctors provide second opinions for planned surgeries?',
-    a: 'Yes. Our senior consultants in Neurosurgery, Orthopaedics, General Surgery, Gynaecology, and Cardiology regularly review external reports to offer unbiased, expert second clinical opinions.',
+    a: 'Yes. Our consultants review existing reports and medical history to provide clear, objective clinical opinions.',
   },
   {
     q: 'Are follow-up consultations available after surgery or treatment?',
-    a: 'Yes, our departments maintain structured post-operative and chronic care follow-ups. You can schedule follow-up appointments both in-person and via tele-consultation coordinators.',
+    a: 'Yes. Our doctors and care team support scheduled follow-up visits to monitor your recovery and ongoing treatment.',
   },
 ]
 
@@ -108,7 +107,8 @@ export default function DoctorsPage() {
 
   // Hydrate custom doctors from admin storage
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const loadFromStorage = () => {
+      if (typeof window === 'undefined') return
       try {
         const cached = localStorage.getItem('clinicacure_admin_doctors')
         if (cached) {
@@ -129,6 +129,14 @@ export default function DoctorsPage() {
         console.error(e)
       }
     }
+
+    loadFromStorage()
+    window.addEventListener('clinicacure_doctor_updated', loadFromStorage)
+    window.addEventListener('storage', loadFromStorage)
+    return () => {
+      window.removeEventListener('clinicacure_doctor_updated', loadFromStorage)
+      window.removeEventListener('storage', loadFromStorage)
+    }
   }, [])
 
   // Filter doctors based on query, department, and gender
@@ -138,7 +146,9 @@ export default function DoctorsPage() {
     ? [selectedDeptItem.slug, ...(selectedDeptItem.aliases || [])]
     : [selectedDept]
 
-  const filteredDoctors = doctorsList.filter((doc) => {
+  const activeDoctorsList = doctorsList.filter((doc) => doc.is_active !== false)
+
+  const filteredDoctors = activeDoctorsList.filter((doc) => {
     const matchesQ =
       !q ||
       doc.name.toLowerCase().includes(q) ||
@@ -193,11 +203,6 @@ export default function DoctorsPage() {
               <span className="text-slate-700 font-medium">Doctors</span>
             </div>
 
-            {/* Category Tagline */}
-            <span className="text-xs sm:text-sm font-bold text-[#0E746D] uppercase tracking-wider block mb-2 sm:mb-2.5">
-              OUR MEDICAL FACULTY
-            </span>
-
             {/* Heading */}
             <h1 className="font-display font-semibold text-slate-900 text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.14] tracking-tight">
               Find the Right Doctor <br className="hidden sm:inline" />
@@ -206,7 +211,7 @@ export default function DoctorsPage() {
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-[14px] sm:text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-              Connect with over 34+ renowned surgeons, physicians, and consultants across 20 specialized departments at Clinica Cure Hospital. Evidence-based care tailored to your recovery.
+              Connect with experienced surgeons, physicians, and consultants across specialized departments at Clinica Cure Hospital. Evidence-based care tailored to your recovery.
             </p>
 
             {/* 4 Feature Badges in ONE SINGLE ROW */}
@@ -218,10 +223,10 @@ export default function DoctorsPage() {
                 </div>
                 <div>
                   <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    34+ Doctors
+                    Senior Doctors
                   </div>
                   <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Senior Faculty
+                    Experienced Faculty
                   </div>
                 </div>
               </div>
@@ -233,7 +238,7 @@ export default function DoctorsPage() {
                 </div>
                 <div>
                   <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    20 Specialities
+                    Multi-Speciality
                   </div>
                   <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
                     Clinical Departments
@@ -248,10 +253,10 @@ export default function DoctorsPage() {
                 </div>
                 <div>
                   <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    Gold Medalists
+                    Trusted Specialists
                   </div>
                   <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    AIIMS &amp; Top Institutes
+                    Patient-First Care
                   </div>
                 </div>
               </div>
@@ -263,10 +268,10 @@ export default function DoctorsPage() {
                 </div>
                 <div>
                   <div className="font-display font-bold text-xs sm:text-xs lg:text-[13px] text-slate-900 leading-tight whitespace-nowrap">
-                    24x7 Critical Care
+                    Critical Care
                   </div>
                   <div className="text-[10px] sm:text-[11px] lg:text-xs text-slate-500 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                    Emergency OPD
+                    Emergency &amp; OPD
                   </div>
                 </div>
               </div>
@@ -290,13 +295,13 @@ export default function DoctorsPage() {
               <h2 className="font-display font-semibold text-slate-900 text-2xl sm:text-3xl leading-tight">
                 Browse Specialists &amp; Consultants
               </h2>
-              <p className="text-slate-600 text-[14px] sm:text-sm mt-1 max-w-xl">
+              <p className="text-slate-600 text-base mt-1.5 max-w-xl leading-relaxed">
                 Filter by department, doctor name, qualifications, or gender to find your preferred physician.
               </p>
             </div>
             <div className="text-xs text-slate-500 font-medium shrink-0">
               Showing <span className="font-bold text-slate-900">{filteredDoctors.length}</span> of{' '}
-              <span className="font-bold text-slate-900">{SEED_DOCTORS.length}</span> verified specialists
+              <span className="font-bold text-slate-900">{activeDoctorsList.length}</span> verified specialists
             </div>
           </div>
 
@@ -597,34 +602,12 @@ export default function DoctorsPage() {
           {/* Left Column (Sticky heading) */}
           <div className="relative">
             <div className="lg:sticky lg:top-32">
-              <span className="text-xs font-bold text-[#0E746D] uppercase tracking-wider block mb-2">
-                HOSPITAL FAQS
-              </span>
               <h2 className="font-display font-semibold text-slate-900 text-2xl sm:text-3xl lg:text-4xl leading-tight">
-                Frequently Asked Questions About Consultations
+                Frequently Asked Questions
               </h2>
               <p className="mt-3 text-[14px] sm:text-sm md:text-base text-slate-600 leading-relaxed">
                 Everything you need to know about booking an appointment, medical records, emergency OPD, and second opinions at Clinica Cure Hospital.
               </p>
-
-              <div className="mt-6 p-5 rounded-2xl bg-white border border-[#DDEAE7] shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center shrink-0">
-                    <HelpCircle className="w-5 h-5" strokeWidth={1.8} />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Have a Specific Question?</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">Speak with our patient care representative.</p>
-                  </div>
-                </div>
-                <Link
-                  href="/contact"
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E746D] hover:underline"
-                >
-                  <span>Contact Patient Desk</span>
-                  <span>→</span>
-                </Link>
-              </div>
             </div>
           </div>
 
