@@ -8,6 +8,7 @@ export type AdminModule =
   | 'reviews'
   | 'patient-stories'
   | 'careers'
+  | 'media'
   | 'blog'
   | 'settings'
 

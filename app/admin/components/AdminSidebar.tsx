@@ -139,6 +139,13 @@ export function AdminSidebar({
       allowed: hasPermission(role, 'careers', 'view', user?.permissions),
     },
     {
+      id: 'media',
+      label: 'Media Library',
+      icon: Image,
+      href: '/admin/media',
+      allowed: hasPermission(role, 'media', 'view', user?.permissions),
+    },
+    {
       id: 'blog',
       label: 'Blog Articles',
       icon: BookOpen,

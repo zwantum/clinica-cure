@@ -177,13 +177,17 @@ export async function fetchDoctors(): Promise<DoctorRecord[]> {
 async function persistPatchToApi(slugs: string[], updates: Partial<DoctorRecord>) {
   if (typeof window === 'undefined' || slugs.length === 0) return
   try {
-    await fetch('/api/doctors', {
+    const res = await fetch('/api/doctors', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slugs, updates }),
     })
-  } catch {
-    // non-fatal offline fallback
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({}))
+      console.error('[Doctors Service] PATCH /api/doctors failed:', errBody)
+    }
+  } catch (err) {
+    console.error('[Doctors Service] PATCH /api/doctors error:', err)
   }
 }
 

@@ -12,7 +12,7 @@ import {
   CalendarDays,
   PhoneCall,
 } from 'lucide-react'
-import type { BlogPost } from '@/config/blogs'
+import { BLOG_POSTS, type BlogPost } from '@/config/blogs'
 import { siteConfig } from '@/config/site'
 import BlogCard from '@/components/blog/BlogCard'
 
@@ -28,8 +28,12 @@ export default function BlogDirectory({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
 
-  // 1. Strictly map dynamic posts from database (Supabase)
+  // 1. Map dynamic posts from database (Supabase), falling back to static articles when unavailable/empty
   const allPosts = useMemo(() => {
+    if (!initialPosts || initialPosts.length === 0) {
+      return BLOG_POSTS
+    }
+
     return initialPosts.map((p) => {
       const catName =
         p.categories?.[0]?.name ||

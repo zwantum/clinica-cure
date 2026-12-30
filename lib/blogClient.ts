@@ -10,7 +10,8 @@ const supabaseKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4eHpuamtvdHF3b214dXdxZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4Njc2NzMsImV4cCI6MjEwNzQ0MzY3M30._k58K5aJTGIjIwuLiVC0SrLhRZwvZIcjIl8purpd2fk'
 
-const BLOG_SUPABASE_TIMEOUT_MS = 1200
+const BLOG_SUPABASE_TIMEOUT_MS = 5000
+const BLOG_CIRCUIT_COOLDOWN_MS = 10_000
 let blogSupabaseUnavailableUntil = 0
 
 function makeFastFailResponse(reason: string): Response {
@@ -38,7 +39,7 @@ function blogTimeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeoutPromise = new Promise<Response>((resolve) => {
     timer = setTimeout(() => {
-      blogSupabaseUnavailableUntil = Date.now() + 60_000
+      blogSupabaseUnavailableUntil = Date.now() + BLOG_CIRCUIT_COOLDOWN_MS
       try {
         controller.abort('Supabase timeout')
       } catch {
@@ -48,10 +49,15 @@ function blogTimeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise
     }, BLOG_SUPABASE_TIMEOUT_MS)
   })
 
-  const fetchPromise = fetch(input, { ...init, signal: controller.signal }).catch(() => {
-    blogSupabaseUnavailableUntil = Date.now() + 60_000
-    return makeFastFailResponse('Supabase host unreachable')
-  })
+  const fetchPromise = fetch(input, { ...init, signal: controller.signal })
+    .then((res) => {
+      blogSupabaseUnavailableUntil = 0
+      return res
+    })
+    .catch(() => {
+      blogSupabaseUnavailableUntil = Date.now() + BLOG_CIRCUIT_COOLDOWN_MS
+      return makeFastFailResponse('Supabase host unreachable')
+    })
 
   return Promise.race([fetchPromise, timeoutPromise]).finally(() => {
     if (timer) clearTimeout(timer)

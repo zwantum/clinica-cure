@@ -204,21 +204,21 @@ export default function Header() {
             >
               <Link
                 href="/"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Home
               </Link>
               <Link
                 href="/about"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 About Us
               </Link>
               <Link
                 href="/doctors"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Doctors
@@ -227,8 +227,8 @@ export default function Header() {
               {/* Departments Mega Menu Trigger */}
               <div className="shrink-0 whitespace-normal">
                 <button
+                  type="button"
                   onClick={() => setMegaMenuOpen((v) => !v)}
-                  onMouseEnter={() => setMegaMenuOpen(true)}
                   className={`px-1.5 py-1 flex items-center gap-1.5 font-medium transition-colors cursor-pointer ${
                     mounted && megaMenuOpen ? 'text-[#0E6B60]' : 'hover:text-[#0E6B60]'
                   }`}
@@ -246,14 +246,14 @@ export default function Header() {
 
               <Link
                 href="/patient-stories"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Patient Stories
               </Link>
               <Link
                 href="/core-partners"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Core Partners
@@ -261,7 +261,7 @@ export default function Header() {
 
               <Link
                 href="/careers"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Careers
@@ -270,7 +270,7 @@ export default function Header() {
               {siteConfig.features.bloodBank && (
                 <Link
                   href="/blood-bank"
-                  onMouseEnter={() => setMegaMenuOpen(false)}
+                  onClick={() => setMegaMenuOpen(false)}
                   className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
                 >
                   Blood Bank &amp; Donation
@@ -279,7 +279,7 @@ export default function Header() {
 
               <Link
                 href="/blog"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-1.5 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Blog
@@ -287,7 +287,7 @@ export default function Header() {
 
               <Link
                 href="/contact"
-                onMouseEnter={() => setMegaMenuOpen(false)}
+                onClick={() => setMegaMenuOpen(false)}
                 className="px-2 py-1 hover:text-[#0E6B60] shrink-0 font-medium transition-colors"
               >
                 Contact Us

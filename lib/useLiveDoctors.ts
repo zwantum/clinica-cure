@@ -85,28 +85,34 @@ export function useLiveDoctors(): LiveDoctorItem[] {
   useEffect(() => {
     let mounted = true
 
-    const syncAll = async (apiData?: any[]) => {
+    const syncFromStorage = () => {
       const localOverrides = readAdminDoctorsFromStorage()
-      let merged = mergeDoctorLists([...SEED_DOCTORS], apiData || [])
-      if (localOverrides.length > 0) {
-        merged = mergeDoctorLists(merged, localOverrides)
-      }
-      if (mounted) {
-        setDoctors(merged)
+      if (localOverrides.length > 0 && mounted) {
+        setDoctors(mergeDoctorLists([...SEED_DOCTORS], localOverrides))
       }
     }
 
     // 1. Immediate hydration from localStorage
-    syncAll()
+    syncFromStorage()
 
-    // 2. Fetch API doctors, then re-apply localStorage overrides on top so local edits are never clobbered
+    // 2. Fetch live Supabase + seed doctors from /api/doctors?includeAll=1 so Draft/Trash/Edits in Supabase are authoritative
     const loadFromApi = async () => {
       try {
-        const res = await fetch('/api/doctors', { cache: 'no-store' })
+        const res = await fetch('/api/doctors?includeAll=1', { cache: 'no-store' })
         if (!res.ok) return
         const json = await res.json()
         if (mounted && Array.isArray(json?.data) && json.data.length > 0) {
-          await syncAll(json.data)
+          const localOverrides = readAdminDoctorsFromStorage()
+          const dbSlugs = new Set(
+            json.data.filter((d: any) => d?._fromDb && d?.slug).map((d: any) => d.slug)
+          )
+          // Only apply localStorage items for slugs not yet in Supabase
+          const localOnly = localOverrides.filter((d: any) => d?.slug && !dbSlugs.has(d.slug))
+          let merged = mergeDoctorLists([...SEED_DOCTORS], localOnly)
+          merged = mergeDoctorLists(merged, json.data)
+          if (mounted) {
+            setDoctors(merged)
+          }
         }
       } catch {
         // ignore offline/circuit fallback
@@ -116,7 +122,7 @@ export function useLiveDoctors(): LiveDoctorItem[] {
     loadFromApi()
 
     const handleUpdate = () => {
-      syncAll()
+      syncFromStorage()
       loadFromApi()
     }
 

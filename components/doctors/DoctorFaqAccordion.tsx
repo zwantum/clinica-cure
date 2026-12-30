@@ -56,7 +56,7 @@ export function DoctorFaqAccordion({ doctorName, faqs }: DoctorFaqAccordionProps
             <button
               type="button"
               onClick={() => toggle(idx)}
-              className="w-full p-4.5 sm:p-5 text-left flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-slate-800 hover:text-[#0E746D] transition-colors"
+              className="w-full p-4.5 sm:p-5 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-800 hover:text-[#0E746D] transition-colors cursor-pointer"
             >
               <span>{item.question}</span>
               <ChevronDown
@@ -66,7 +66,7 @@ export function DoctorFaqAccordion({ doctorName, faqs }: DoctorFaqAccordionProps
               />
             </button>
             {isOpen && (
-              <div className="px-4.5 sm:px-5 pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 mt-1">
+              <div className="px-4.5 sm:px-5 pt-3.5 pb-5 text-sm sm:text-[15px] text-slate-600 leading-relaxed border-t border-slate-100">
                 {item.answer}
               </div>
             )}

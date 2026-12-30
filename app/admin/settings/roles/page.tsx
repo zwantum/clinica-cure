@@ -112,6 +112,7 @@ export default function RolesPermissionsPage() {
       reviews: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       'patient-stories': { can_view: false, can_create: false, can_edit: false, can_delete: false },
       careers: { can_view: false, can_create: false, can_edit: false, can_delete: false },
+      media: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       blog: { can_view: false, can_create: false, can_edit: false, can_delete: false },
       settings: { can_view: false, can_create: false, can_edit: false, can_delete: false },
     }

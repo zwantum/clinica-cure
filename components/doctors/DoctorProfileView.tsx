@@ -30,6 +30,7 @@ import { DoctorAppointmentSidebar } from '@/components/doctors/DoctorAppointment
 import { DoctorTabsNav } from '@/components/doctors/DoctorTabsNav'
 import { DoctorFaqAccordion } from '@/components/doctors/DoctorFaqAccordion'
 import DepartmentDoctorCard from '@/components/departments/DepartmentDoctorCard'
+import { useLiveDoctors } from '@/lib/useLiveDoctors'
 import { DoctorRecord, DoctorExpertiseItem, DoctorScheduleItem } from '@/app/admin/types'
 import { departments as navDepartments } from '@/config/navigation'
 import { getDepartmentData } from '@/config/department-details'
@@ -52,10 +53,10 @@ export function DoctorProfileView({
   department,
 }: DoctorProfileViewProps) {
   const [doctor, setDoctor] = useState<DoctorRecord>(initialDoctor)
-  const [doctorRoster, setDoctorRoster] = useState<any[]>(allDoctors)
+  const doctorRoster = useLiveDoctors()
   const [resolvedLookup, setResolvedLookup] = useState<boolean>(!initialDoctor?._needsClientLookup)
 
-  // Hydrate client-side from admin local storage & /api/doctors
+  // Hydrate client-side from admin local storage & live Supabase /api/doctors
   useEffect(() => {
     let mounted = true
     const hydrate = async () => {
@@ -67,11 +68,6 @@ export function DoctorProfileView({
           try {
             const list: DoctorRecord[] = JSON.parse(cached)
             if (Array.isArray(list) && list.length > 0) {
-              const map = new Map<string, any>()
-              allDoctors.forEach((d) => map.set(d.slug, d))
-              list.forEach((d) => map.set(d.slug, d))
-              if (mounted) setDoctorRoster(Array.from(map.values()))
-
               foundMatch = list.find(
                 (d) => d.slug === initialDoctor.slug || d.id === initialDoctor.id
               )
@@ -88,13 +84,8 @@ export function DoctorProfileView({
         if (res.ok) {
           const json = await res.json()
           if (Array.isArray(json?.data) && json.data.length > 0) {
-            const apiMap = new Map<string, any>()
-            allDoctors.forEach((d) => apiMap.set(d.slug, d))
-            json.data.forEach((d: any) => apiMap.set(d.slug, { ...(apiMap.get(d.slug) || {}), ...d }))
-            if (mounted) setDoctorRoster(Array.from(apiMap.values()))
-
             const apiMatch = json.data.find((d: any) => d.slug === initialDoctor.slug)
-            if (mounted && apiMatch && !foundMatch) {
+            if (mounted && apiMatch && (apiMatch._fromDb || !foundMatch)) {
               foundMatch = apiMatch
               setDoctor((prev: any) => ({ ...prev, ...apiMatch }))
             }
@@ -111,7 +102,7 @@ export function DoctorProfileView({
       mounted = false
       window.removeEventListener('clinicacure_doctor_updated', hydrate)
     }
-  }, [initialDoctor.slug, initialDoctor.id, initialDoctor?._needsClientLookup, allDoctors])
+  }, [initialDoctor.slug, initialDoctor.id, initialDoctor?._needsClientLookup])
 
   // Clean qualifications for meta line
   const cleanQualifications = (doctor.qualifications || []).filter(
@@ -199,7 +190,7 @@ export function DoctorProfileView({
     .filter((d) => {
       if (d.slug === doctor.slug) return false
       if (d.id && doctor.id && d.id === doctor.id) return false
-      if (d.is_active === false) return false
+      if (d.is_active === false || d.is_trashed === true) return false
 
       if (d.department_slug && deptSlugSet.has(d.department_slug.toLowerCase().trim())) {
         return true
@@ -423,19 +414,18 @@ export function DoctorProfileView({
                   </h2>
                 </div>
 
-                <div className="space-y-4 text-[14px] sm:text-sm text-slate-600 leading-relaxed">
-                  <p>
-                    <strong className="text-slate-900 font-semibold">{doctor.name}</strong> is a dedicated{' '}
-                    <span className="text-[#0E746D] font-medium">{doctor.designation}</span> at Clinica Cure Hospital, Bariatu, Ranchi.
-                    {doctor.qualifications && doctor.qualifications.length > 0 && (
-                      <> Holding qualifications in <strong className="text-slate-800">{doctor.qualifications.join(', ')}</strong>,</>
-                    )}
-                    {' '}he brings high clinical precision, advanced procedural acumen, and a compassionate bedside approach to patient care.
-                  </p>
-
-                  {doctor.bio && (
+                <div className="space-y-4 text-base text-slate-600 leading-relaxed">
+                  {doctor.bio ? (
                     <p className="whitespace-pre-line text-slate-600 leading-relaxed">
                       {doctor.bio}
+                    </p>
+                  ) : (
+                    <p>
+                      <strong className="text-slate-900 font-semibold">{doctor.name}</strong> is a dedicated{' '}
+                      <span className="text-[#0E746D] font-medium">{doctor.designation}</span> at Clinica Cure Hospital, Bariatu, Ranchi.
+                      {doctor.qualifications && doctor.qualifications.length > 0 && (
+                        <> Holding qualifications in <strong className="text-slate-800">{doctor.qualifications.join(', ')}</strong>.</>
+                      )}
                     </p>
                   )}
 
@@ -589,58 +579,38 @@ export function DoctorProfileView({
               </section>
 
               {/* 6. Related Doctors (Filtered according to department) */}
-              <section className="bg-white rounded-3xl border border-[#DDEAE7] p-4 sm:p-6 lg:p-8 shadow-xs">
-                <div className="flex items-center justify-between gap-4 mb-1">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center">
-                      <Users className="w-4.5 h-4.5" />
+              {relatedDoctors.length > 0 && (
+                <section className="bg-white rounded-3xl border border-[#DDEAE7] p-4 sm:p-6 lg:p-8 shadow-xs">
+                  <div className="flex items-center justify-between gap-4 mb-1">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#EAF7F4] text-[#0E746D] flex items-center justify-center">
+                        <Users className="w-4.5 h-4.5" />
+                      </div>
+                      <h2 className="font-display font-bold text-slate-900 text-xl sm:text-2xl">
+                        Related Doctors in {departmentName}
+                      </h2>
                     </div>
-                    <h2 className="font-display font-bold text-slate-900 text-xl sm:text-2xl">
-                      Related Doctors in {departmentName}
-                    </h2>
+
+                    <Link
+                      href="/doctors"
+                      className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-[#0E746D] hover:underline shrink-0 pt-1"
+                    >
+                      <span>View All Doctors</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
 
-                  <Link
-                    href="/doctors"
-                    className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-[#0E746D] hover:underline shrink-0 pt-1"
-                  >
-                    <span>View All Doctors</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                  <p className="text-[14px] sm:text-sm text-slate-500 mt-1 mb-2 sm:mb-6 ml-12">
+                    You may also consult these specialists:
+                  </p>
 
-                {relatedDoctors.length > 0 ? (
-                  <>
-                    <p className="text-[14px] sm:text-sm text-slate-500 mt-1 mb-2 sm:mb-6 ml-12">
-                      You may also consult these specialists:
-                    </p>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                      {relatedDoctors.map((doc) => (
-                        <DepartmentDoctorCard key={doc.slug} doctor={doc} />
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="p-6 rounded-2xl bg-[#F8FAF9] border border-[#E2ECE9] text-center space-y-2 mt-4 ml-12">
-                    <p className="text-sm font-semibold text-slate-700">
-                      {doctor.name} is currently the lead specialist in {departmentName}.
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      You can explore specialists across our other clinical departments.
-                    </p>
-                    <div className="pt-2">
-                      <Link
-                        href="/doctors"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E746D] text-white text-xs font-semibold hover:bg-[#0b5c57] transition-all shadow-xs"
-                      >
-                        <span>View All Hospital Specialists</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                    {relatedDoctors.map((doc) => (
+                      <DepartmentDoctorCard key={doc.slug} doctor={doc} />
+                    ))}
                   </div>
-                )}
-              </section>
+                </section>
+              )}
 
               {/* 7. Frequently Asked Questions (Dynamic FAQs) */}
               <section
@@ -655,7 +625,7 @@ export function DoctorProfileView({
                     Frequently Asked Questions
                   </h2>
                 </div>
-                <p className="text-[14px] sm:text-sm text-slate-500 mt-1 mb-2 ml-12">
+                <p className="text-base text-slate-500 mt-1 mb-2 ml-12">
                   Find answers to common questions about consultation, procedures and reports.
                 </p>
 

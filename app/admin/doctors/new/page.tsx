@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
 import { PageHeader } from '../../components/PageHeader'
+import { MediaPickerModal } from '../../components/MediaPickerModal'
 import { saveDoctor } from '../../services/doctors'
 import { DoctorRecord, DoctorExpertiseItem, DoctorScheduleItem, DoctorMetricBadge, DoctorCtaBanner } from '../../types'
 import { departments } from '@/config/navigation'
@@ -35,6 +36,7 @@ import { compressUploadedImage } from '@/lib/compressImage'
 export default function NewDoctorPage() {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showMediaPicker, setShowMediaPicker] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const ctaFileInputRef = useRef<HTMLInputElement>(null)
 
@@ -548,20 +550,13 @@ export default function NewDoctorPage() {
 
               <div className="flex-1 space-y-2 w-full">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => setShowMediaPicker(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#172033] bg-[#FFCC00] hover:bg-[#E6B800] transition-colors cursor-pointer shadow-xs"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Photo from Device</span>
+                    <span>Select / Upload Media</span>
                   </button>
                   {formData.profile_image && (
                     <button
@@ -1346,6 +1341,15 @@ export default function NewDoctorPage() {
           </button>
         </div>
       </form>
+
+      <MediaPickerModal
+        isOpen={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onSelect={(url) => setFormData((prev) => ({ ...prev, profile_image: url }))}
+        defaultFolder="doctors"
+        currentUrl={formData.profile_image || ''}
+        title="Select or Upload Doctor Photo"
+      />
     </div>
   )
 }

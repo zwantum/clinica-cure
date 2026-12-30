@@ -66,7 +66,6 @@ export default function DepartmentMegaMenu({ departments, onClose }: Props) {
   return (
     <div
       className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-[1160px] 2xl:w-[1220px] max-w-[95vw] whitespace-normal pointer-events-auto"
-      onMouseLeave={onClose}
     >
       <div className="bg-white rounded-2xl xl:rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.18),0_0_1px_1px_rgba(0,0,0,0.06)] border border-slate-200/90 p-4.5 sm:p-5 xl:p-6 text-left whitespace-normal max-h-[calc(100vh-130px)] overflow-y-auto">
 

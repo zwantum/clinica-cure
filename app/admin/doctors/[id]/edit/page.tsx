@@ -32,6 +32,7 @@ import {
 import { Breadcrumbs } from '../../../components/Breadcrumbs'
 import { PageHeader } from '../../../components/PageHeader'
 import { LoadingState } from '../../../components/LoadingState'
+import { MediaPickerModal } from '../../../components/MediaPickerModal'
 import { fetchDoctors, saveDoctor } from '../../../services/doctors'
 import { DoctorRecord, DoctorExpertiseItem, DoctorScheduleItem, DoctorMetricBadge, DoctorCtaBanner } from '../../../types'
 import { departments } from '@/config/navigation'
@@ -46,6 +47,7 @@ export default function EditDoctorPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [doctor, setDoctor] = useState<DoctorRecord | null>(null)
   const [savedSuccess, setSavedSuccess] = useState(false)
+  const [showMediaPicker, setShowMediaPicker] = useState(false)
 
   // Qualifications raw string for easy editing
   const [qualificationsStr, setQualificationsStr] = useState('')
@@ -566,20 +568,13 @@ export default function EditDoctorPage() {
 
               <div className="flex-1 space-y-2 w-full">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => setShowMediaPicker(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#172033] bg-[#FFCC00] hover:bg-[#E6B800] transition-colors cursor-pointer shadow-xs"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Photo from Device</span>
+                    <span>Select / Upload Media</span>
                   </button>
                   {doctor.profile_image && (
                     <button
@@ -1405,6 +1400,15 @@ export default function EditDoctorPage() {
           </button>
         </div>
       </form>
+
+      <MediaPickerModal
+        isOpen={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onSelect={(url) => setDoctor((prev) => (prev ? { ...prev, profile_image: url } : null))}
+        defaultFolder="doctors"
+        currentUrl={doctor.profile_image || ''}
+        title="Select or Upload Doctor Photo"
+      />
     </div>
   )
 }

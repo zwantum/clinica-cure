@@ -26,13 +26,20 @@ export default async function BlogPage() {
   let dynamicCategories: any[] = []
 
   try {
-    const [settingsRes, catsRes] = await Promise.all([
+    const [settingsOutcome, catsOutcome, postsOutcome] = await Promise.allSettled([
       blogClient.settings.get(),
       blogClient.categories.list(),
+      blogClient.posts.list({ status: 'published', page: 1, limit: 24 }),
     ])
 
+    const settingsRes = settingsOutcome.status === 'fulfilled' ? settingsOutcome.value : null
+    const catsRes = catsOutcome.status === 'fulfilled' ? catsOutcome.value : null
+    let postsRes = postsOutcome.status === 'fulfilled' ? postsOutcome.value : null
+
     const limit = settingsRes?.postsPerPage || 12
-    const postsRes = await blogClient.posts.list({ status: 'published', page: 1, limit })
+    if (postsRes && Array.isArray(postsRes.data) && limit > 24) {
+      postsRes = await blogClient.posts.list({ status: 'published', page: 1, limit })
+    }
 
     if (postsRes && Array.isArray(postsRes.data)) {
       dynamicPosts = postsRes.data
