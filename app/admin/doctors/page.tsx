@@ -74,7 +74,9 @@ export default function DoctorsListPage() {
     loadData()
   }, [])
 
-  const departments = Array.from(new Set(doctors.map((d) => d.department_name)))
+  const departments = Array.from(
+    new Set(doctors.map((d) => d.department_name).filter((name): name is string => Boolean(name)))
+  )
 
   const nonTrashedDoctors = doctors.filter((d) => !d.is_trashed)
   const publishedCount = nonTrashedDoctors.filter((d) => d.is_active !== false).length
@@ -83,11 +85,12 @@ export default function DoctorsListPage() {
 
   const filteredDoctors = doctors
     .filter((doc) => {
+      const q = searchQuery.toLowerCase()
       const matchesSearch =
-        searchQuery === '' ||
-        doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doc.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doc.department_name.toLowerCase().includes(searchQuery.toLowerCase())
+        q === '' ||
+        (doc.name || '').toLowerCase().includes(q) ||
+        (doc.designation || '').toLowerCase().includes(q) ||
+        (doc.department_name || '').toLowerCase().includes(q)
 
       const matchesDept = deptFilter === 'all' || doc.department_name === deptFilter
       const matchesStatus =

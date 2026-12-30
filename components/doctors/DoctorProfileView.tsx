@@ -670,7 +670,9 @@ export function DoctorProfileView({
                       {doctor.cta_banner?.eyebrow || 'Clinica Cure Hospital'}
                     </span>
                     <h3 className="font-display font-bold text-slate-900 text-2xl sm:text-3xl leading-tight mt-1.5">
-                      {doctor.cta_banner?.title || `Need a ${departmentName} Consultation?`}
+                      {doctor.cta_banner?.title && !doctor.cta_banner.title.includes('undefined')
+                        ? doctor.cta_banner.title
+                        : `Need a ${departmentName} Consultation?`}
                     </h3>
                     <p className="text-[14px] sm:text-sm text-slate-600 mt-2 leading-relaxed">
                       {doctor.cta_banner?.description || `Book an appointment with ${doctor.name} and get accurate, expert clinical care.`}

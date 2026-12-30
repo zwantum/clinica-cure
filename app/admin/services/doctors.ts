@@ -82,7 +82,7 @@ const INITIAL_DOCTORS: DoctorRecord[] = SEED_DOCTORS.map((doc: any, idx: number)
     ],
     cta_banner: {
       eyebrow: 'Clinica Cure Hospital',
-      title: `Need a ${doc.department} Consultation?`,
+      title: `Need a ${deptName} Consultation?`,
       description: `Book an appointment with ${doc.name} and get accurate, expert clinical care.`,
       button_text: 'Book Appointment',
       button_url: '#book-appointment',

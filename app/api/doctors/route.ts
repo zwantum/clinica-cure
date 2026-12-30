@@ -109,6 +109,12 @@ export async function GET(request: Request) {
             ...existing,
             ...d,
             _fromDb: true,
+            department_name:
+              d.department_name ||
+              existing?.department_name ||
+              (d.department_slug
+                ? d.department_slug.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
+                : 'General Medicine'),
             departments:
               Array.isArray(d.departments) && d.departments.length > 0
                 ? d.departments
